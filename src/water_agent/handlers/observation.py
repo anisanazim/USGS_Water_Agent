@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import uuid
 from datetime import datetime, timezone
@@ -30,12 +31,22 @@ from water_agent.metadata.discrete_families import (
 )
 from water_agent.metadata.models import ParameterModality
 from water_agent.metadata.registry import daily_registry
+from water_agent.metadata.station_series import daily_series, match_station_series
 from water_agent.query_planner import QueryPlan
 from water_agent.results import RequestContext
 
 logger = logging.getLogger(__name__)
 
 LATEST_READINGS_COUNT = 5
+STATION_METADATA_TIMEOUT = 15
+
+
+def _series_description(series: list[dict[str, Any]]) -> str:
+    return "; ".join(dict.fromkeys(
+        f"{s.get('parameter_name', 'Unknown')} ({s['parameter_code']}, "
+        f"{s.get('begin') or 'unknown'}–{s.get('end') or 'unknown'})"
+        for s in series
+    )) or "none"
 
 
 def _format_ogc_window(dt: str) -> str:
@@ -70,7 +81,16 @@ async def handle_observation(
     water_data_fetcher: USGSWaterDataFetcher | None = None,
 ) -> None:
     """Handle Workflow 4 (Discrete Observation Values) and Workflow 5 (Continuous Daily Values)."""
-    if is_inorganic_carbon_request(plan.filters, plan.semantic):
+    is_continuous = (
+        plan.modality == ParameterModality.CONTINUOUS
+        or (plan.modality is None and bool(plan.filters.get("statistic_id")))
+    )
+    station = plan.filters.get("monitoring_location_id")
+    single_station = isinstance(station, str) and bool(station.strip()) and not any(
+        separator in station.strip() for separator in (",", ";", " ", "\n")
+    )
+    station_path = is_continuous and single_station
+    if not station_path and is_inorganic_carbon_request(plan.filters, plan.semantic):
         await context.reply(INORGANIC_CARBON_UNSUPPORTED_MSG, data=plan.model_dump())
         return
 
@@ -83,15 +103,67 @@ async def handle_observation(
         )
         return
 
-    # Determine modality: check if parameter is discrete or continuous
-    is_continuous = (
-        plan.modality == ParameterModality.CONTINUOUS
-        or (plan.modality is None and bool(plan.filters.get("statistic_id")))
-    )
     param_code = plan.filters.get("parameter_code")
     query_codes: list[str] = []
     family_obj = None
     discrete_param = None
+    matched_series = []
+    station_resolved = False
+    if station_path:
+        term = str(param_code or plan.semantic.get("parameter") or plan.semantic.get("measurement") or "")
+        # A planner-resolved code must not overwrite the user's semantic term.
+        if term.isdigit() and len(term) == 5:
+            term = str(plan.semantic.get("parameter") or plan.semantic.get("measurement") or term)
+        try:
+            async def fetch_metadata():
+                if water_data_fetcher is not None:
+                    return await water_data_fetcher.fetch_time_series_metadata({"monitoring_location_id": station})
+                import sys
+                agent_mod = sys.modules.get("agent")
+                fetcher_cls = getattr(agent_mod, "USGSWaterDataFetcher", USGSWaterDataFetcher) if agent_mod else USGSWaterDataFetcher
+                async with fetcher_cls() as fetcher:
+                    return await fetcher.fetch_time_series_metadata({"monitoring_location_id": station})
+
+            metadata = await asyncio.wait_for(fetch_metadata(), timeout=STATION_METADATA_TIMEOUT)
+            if not isinstance(metadata.features, list):
+                raise ValueError("Invalid station metadata features")
+            series = daily_series([feature["properties"] for feature in metadata.features])
+            match = match_station_series(term, series)
+        except Exception as exc:
+            await process.log(f"Station series metadata fallback to existing resolution: {exc}")
+            if is_inorganic_carbon_request(plan.filters, plan.semantic):
+                await context.reply(INORGANIC_CARBON_UNSUPPORTED_MSG, data=plan.model_dump())
+                return
+        else:
+            await process.log(f"Station series matching branch: {match.status} for {station}, {term!r}.")
+            if match.status == "none":
+                await context.reply(
+                    f"{station} has no daily sensor series for '{term}'. Its daily series are: {_series_description(series)}",
+                    data=plan.model_dump(),
+                )
+                return
+            if match.status == "ambiguous":
+                await context.reply(
+                    f"Several daily sensor parameters match '{term}': {_series_description(match.matched_series)}. Which would you like?",
+                    data=plan.model_dump(),
+                )
+                return
+            matched_series = match.matched_series
+            param_code = matched_series[0]["parameter_code"]
+            requested_statistic = plan.filters.get("statistic_id")
+            available = sorted({str(s["statistic_id"]) for s in matched_series if s.get("statistic_id")})
+            if requested_statistic and str(requested_statistic) not in available:
+                await process.log("Station series matching branch: missing statistic.")
+                await context.reply(
+                    f"{station} has daily {param_code} series with available statistics: {', '.join(available) or 'not specified'}. "
+                    f"Requested statistic {requested_statistic} is unavailable. Which statistic would you like?",
+                    data=plan.model_dump(),
+                )
+                return
+            plan.filters["parameter_code"] = param_code
+            station_resolved = True
+    else:
+        await process.log("Station series matching branch: existing resolution (not a single-station continuous query).")
 
     # Handle comma-separated parameter codes (discrete multi-code queries)
     if not is_continuous and isinstance(param_code, str) and "," in param_code:
@@ -120,7 +192,7 @@ async def handle_observation(
         fam_names = {f.name for f in fam_objs if f is not None}
         if len(fam_names) == 1 and all(f is not None for f in fam_objs):
             family_obj = fam_objs[0]
-    else:
+    elif not station_resolved:
         # Check if param_code is an exact 5-digit pcode
         is_exact_pcode = bool(
             param_code and str(param_code).strip().isdigit() and len(str(param_code).strip()) == 5
@@ -414,6 +486,8 @@ async def handle_observation(
         )
         if interp_text:
             no_daily_msg += f"\n\n{interp_text}"
+        if matched_series:
+            no_daily_msg += f"\n\nAvailable series coverage: {_series_description(matched_series)}"
         await context.reply(
             no_daily_msg,
             data=plan.model_dump(),

@@ -31,6 +31,15 @@ def current_resolver(term, modality):
             "codes": [first["resolved_value"]] if "resolved_value" in first else []}
 
 
+def station_resolver(term, modality, station_series=None):
+    if station_series is None:
+        return current_resolver(term, modality)
+    from water_agent.metadata.station_series import match_station_series
+    result = match_station_series(term, station_series)
+    return {"status": {"matched": "resolved", "none": "not_found", "ambiguous": "ambiguous"}[result.status],
+            "codes": sorted({s["parameter_code"] for s in result.matched_series})}
+
+
 def passes(case, got):
     expected = case["expect"]
     # The human-verified temperature safety case explicitly permits ambiguity,
@@ -75,4 +84,4 @@ def evaluate(resolver_fn):
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(current_resolver), indent=2))
+    print(json.dumps({"before": evaluate(current_resolver), "after": evaluate(station_resolver)}, indent=2))

@@ -1,0 +1,56 @@
+"""Pure matching of user terms against a station's advertised sensor series."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, Literal
+
+SYNONYMS = {
+    "stream flow": "discharge", "streamflow": "discharge", "flow": "discharge",
+    "discharge": "discharge", "gauge height": "gage height",
+    "gage height": "gage height", "stage": "gage height", "water level": "gage height",
+    "temp": "temperature", "conductivity": "specific conductance",
+    "conductance": "specific conductance", "specific conductance": "specific conductance",
+}
+_FILLER = set("daily mean max min values readings sensor continuous data".split())
+_SYNONYM_PATTERN = re.compile(r"\b(?:" + "|".join(
+    re.escape(key) for key in sorted(SYNONYMS, key=len, reverse=True)
+) + r")\b")
+
+
+def _words(text: str) -> set[str]:
+    text = " ".join(re.findall(r"\w+", text.lower().replace("_", " ")))
+    text = _SYNONYM_PATTERN.sub(lambda match: SYNONYMS[match.group()], text)
+    return set(text.split()) - _FILLER
+
+
+@dataclass
+class SeriesMatch:
+    status: Literal["matched", "ambiguous", "none"]
+    matched_series: list[dict[str, Any]]
+    all_series: list[dict[str, Any]]
+
+
+def daily_series(series: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Honor explicit periods; when absent, statistics identify daily series.
+
+    Older projected metadata lacking both fields remains usable.
+    """
+    return [s for s in series if (
+        str(s["computation_period_identifier"]).lower() == "daily"
+        if s.get("computation_period_identifier") else
+        bool(s["statistic_id"]) if "statistic_id" in s else True
+    )]
+
+
+def match_station_series(term: str, series: list[dict[str, Any]]) -> SeriesMatch:
+    code = term.strip()
+    words = _words(term)
+    exact = bool(re.fullmatch(r"[0-9]{5}", code))
+    matches = [s for s in series if s.get("parameter_code") and (
+        s["parameter_code"] == code if exact else
+        bool(words) and words <= _words(s.get("parameter_name") or "")
+    )]
+    codes = {s["parameter_code"] for s in matches}
+    status = "matched" if len(codes) == 1 else "ambiguous" if codes else "none"
+    return SeriesMatch(status, matches, list(series))

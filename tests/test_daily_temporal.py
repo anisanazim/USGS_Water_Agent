@@ -202,6 +202,11 @@ async def test_continuous_observation_truncated_reply_and_metadata():
 async def test_latest_n_with_fixed_limit_not_marked_truncated():
     """limit=5 returning 5 features with a next link must have truncated=False in result and artifact."""
     fetcher = USGSWaterDataFetcher()
+    fetcher.fetch_time_series_metadata = AsyncMock(return_value=PagedResult(
+        features=[{"properties": {"parameter_code": "00060", "parameter_name": "Discharge",
+                                   "statistic_id": "00003", "computation_period_identifier": "Daily"}}],
+        source_urls=[], truncated=False,
+    ))
     recorded_params = []
 
     async def mock_request(url, params):
@@ -305,6 +310,11 @@ async def test_latest_n_with_fixed_limit_not_marked_truncated():
 async def test_daily_path_open_ended_and_explicit_valid_datetime(filters, expected_dt):
     """Daily path builds 'start/..' and '../end', honours valid explicit datetime, and passes parameter_code in OGC params."""
     fetcher = USGSWaterDataFetcher()
+    fetcher.fetch_time_series_metadata = AsyncMock(return_value=PagedResult(
+        features=[{"properties": {"parameter_code": "00060", "parameter_name": "Discharge",
+                                   "statistic_id": "00003", "computation_period_identifier": "Daily"}}],
+        source_urls=[], truncated=False,
+    ))
     recorded_http_params = []
 
     async def mock_request(url, params):

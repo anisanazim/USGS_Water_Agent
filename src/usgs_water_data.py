@@ -287,7 +287,7 @@ class USGSWaterDataFetcher:
             **filters,
             "f": "json",
             "limit": min(limit, 20000),
-            "properties": "monitoring_location_id,parameter_code,parameter_name,begin,end",
+            "properties": "monitoring_location_id,parameter_code,parameter_name,begin,end,statistic_id,computation_period_identifier",
             "skipGeometry": "true",
         }
         max_records = min(limit, 5000)
