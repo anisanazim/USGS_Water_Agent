@@ -1,0 +1,394 @@
+[
+  {
+    "id": "case-01",
+    "term": "streamflow",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00060"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-02",
+    "term": "discharge",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00060"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-03",
+    "term": "stream flow",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00060"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-04",
+    "term": "flow",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00060"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-05",
+    "term": "gage height",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00065"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-06",
+    "term": "gauge height",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00065"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-07",
+    "term": "stage",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00065"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-08",
+    "term": "water level",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00065"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-09",
+    "term": "water temperature",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-10",
+    "term": "temperature water",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-11",
+    "term": "water temp",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-12",
+    "term": "specific conductance",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00095"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-13",
+    "term": "dissolved oxygen",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00300"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-14",
+    "term": "pH",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00400"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-15",
+    "term": "nitrate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-16",
+    "term": "phosphorus",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "phosphorus"
+    }
+  },
+  {
+    "id": "case-17",
+    "term": "total phosphorus",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "phosphorus"
+    }
+  },
+  {
+    "id": "case-18",
+    "term": "calcium",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "calcium"
+    }
+  },
+  {
+    "id": "case-19",
+    "term": "organic carbon",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "organic_carbon"
+    }
+  },
+  {
+    "id": "case-20",
+    "term": "DO",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "resolved",
+      "family": "dissolved_oxygen"
+    }
+  },
+  {
+    "id": "case-21",
+    "term": "inorganic carbon",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "case-22",
+    "term": "DIC",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "unsupported"
+    }
+  },
+  {
+    "id": "case-23",
+    "term": "temperature",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "ambiguous"
+    }
+  },
+  {
+    "id": "case-24",
+    "term": "zzqx flux",
+    "context": {
+      "modality": null,
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [],
+      "status": "not_found"
+    }
+  },
+  {
+    "id": "case-25",
+    "term": "water temperature",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-26",
+    "term": "temperature",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-27",
+    "term": "streamflow",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00060"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-28",
+    "term": "dissolved oxygen",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [],
+      "status": "not_found"
+    }
+  },
+  {
+    "id": "case-29",
+    "term": "00065",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00065"
+      ],
+      "status": "resolved"
+    }
+  }
+]

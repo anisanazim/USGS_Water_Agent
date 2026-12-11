@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pending-1",
+    "term": "temp water",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
+  },
+  {
+    "id": "pending-2",
+    "term": "water temperatures",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
+  },
+  {
+    "id": "pending-3",
+    "term": "discharges",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00060"
+      ]
+    }
+  },
+  {
+    "id": "pending-4",
+    "term": "height gauge",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00065"
+      ]
+    }
+  }
+]

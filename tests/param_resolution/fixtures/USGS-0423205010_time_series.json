@@ -1,0 +1,459 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "155343d48928410882ef043616d6b808",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00002",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T20:27:49.455588",
+        "begin": "2021-05-21T00:00:00.000001",
+        "end": "2026-12-11T00:00:00.000001",
+        "begin_utc": "2021-05-21T04:00:00+00:00",
+        "end_utc": "2026-12-11T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "d7015f4cb65043909c4fdf96e5140f8f",
+        "data_gap_interval": "P1D"
+      },
+      "id": "155343d48928410882ef043616d6b808",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "31a795e8c96a4d0b90a5fc79b4e33b11",
+        "unit_of_measure": "ft",
+        "parameter_name": "Gage height",
+        "parameter_code": "00065",
+        "statistic_id": null,
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-11-27T08:27:45.173823",
+        "begin": "1982-03-14T00:00:00.000001",
+        "end": "2026-04-01T00:00:00.000001",
+        "begin_utc": "1982-03-14T05:00:00+00:00",
+        "end_utc": "2026-04-01T04:00:00+00:00",
+        "computation_period_identifier": "Water Year",
+        "computation_identifier": "Max At Event Time",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Gage height, feet",
+        "parent_time_series_id": "a3a352c3487a46cf8378b6480bf04bff",
+        "data_gap_interval": null
+      },
+      "id": "31a795e8c96a4d0b90a5fc79b4e33b11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "34902011e5d04618a2e93f4786ee487c",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00003",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T05:30:14.130507",
+        "begin": "1994-11-10T00:00:00.000001",
+        "end": "2026-12-10T00:00:00.000001",
+        "begin_utc": "1994-11-10T05:00:00+00:00",
+        "end_utc": "2026-12-10T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "46959be6aef14b1dbe8035ff8414aeed",
+        "data_gap_interval": "P1D"
+      },
+      "id": "34902011e5d04618a2e93f4786ee487c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "422462c560c54e97b2b3f09b8c07ab6c",
+        "unit_of_measure": "count",
+        "parameter_name": "Autosampler count",
+        "parameter_code": "99234",
+        "statistic_id": "00011",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T08:28:31.753333",
+        "begin": "2026-08-10T00:00:00.000001",
+        "end": "2026-12-11T08:15:00.000001",
+        "begin_utc": "2026-08-10T00:00:00+00:00",
+        "end_utc": "2026-12-11T08:15:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "0001-01-01T00:00:00.0000000+00:00",
+                "AppliedTime": "2017-01-16T23:25:21.6200994Z",
+                "SuppressData": true,
+                "ReferenceValue": -1
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": null,
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Count of samples collected by autosampler, number",
+        "parent_time_series_id": "755ad0aa8ccf469aaba08ca5935f3cf4",
+        "data_gap_interval": "PT1H12M"
+      },
+      "id": "422462c560c54e97b2b3f09b8c07ab6c",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "7fa8ca01e25d4d43a9257f43d5015532",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00003",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T05:29:41.895497",
+        "begin": "2021-05-21T00:00:00.000001",
+        "end": "2026-12-10T00:00:00.000001",
+        "begin_utc": "2021-05-21T04:00:00+00:00",
+        "end_utc": "2026-12-10T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "d7015f4cb65043909c4fdf96e5140f8f",
+        "data_gap_interval": "P1D"
+      },
+      "id": "7fa8ca01e25d4d43a9257f43d5015532",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "85b05c09a0da4753969a63a49842de9d",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00001",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T20:27:57.043484",
+        "begin": "1994-11-10T00:00:00.000001",
+        "end": "2026-12-11T00:00:00.000001",
+        "begin_utc": "1994-11-10T05:00:00+00:00",
+        "end_utc": "2026-12-11T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "d6accc19ad684e4ea2a3834320c96cf2",
+        "data_gap_interval": "P1D"
+      },
+      "id": "85b05c09a0da4753969a63a49842de9d",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "8bbd10b281f04177adaa15040cc5093b",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00002",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T10:28:06.002684",
+        "begin": "1994-11-10T00:00:00.000001",
+        "end": "2026-12-11T00:00:00.000001",
+        "begin_utc": "1994-11-10T05:00:00+00:00",
+        "end_utc": "2026-12-11T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Min",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "7d15d7c5ae8743f097387d643ccbea0c",
+        "data_gap_interval": "P1D"
+      },
+      "id": "8bbd10b281f04177adaa15040cc5093b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "902606f624e34e2880e27885f8b9b30f",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00001",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T16:30:56.809253",
+        "begin": "2021-05-21T00:00:00.000001",
+        "end": "2026-12-10T00:00:00.000001",
+        "begin_utc": "2021-05-21T04:00:00+00:00",
+        "end_utc": "2026-12-10T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Max",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "d7015f4cb65043909c4fdf96e5140f8f",
+        "data_gap_interval": "P1D"
+      },
+      "id": "902606f624e34e2880e27885f8b9b30f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "a3a352c3487a46cf8378b6480bf04bff",
+        "unit_of_measure": "ft",
+        "parameter_name": "Gage height",
+        "parameter_code": "00065",
+        "statistic_id": "00011",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-11T16:30:13.721861",
+        "begin": "2007-10-01T05:00:00.000001",
+        "end": "2026-12-11T16:15:00.000001",
+        "begin_utc": "2007-10-01T05:00:00+00:00",
+        "end_utc": "2026-12-11T16:15:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "ISCO Trigger Theshold 4.0 ft (0.5 ft Increment)",
+            "Type": "None",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2018-12-03T00:00:00.0000000-05:00",
+                "AppliedTime": "2018-12-03T14:16:27.7162679Z",
+                "SuppressData": false,
+                "ReferenceValue": 4
+              }
+            ],
+            "Severity": 0,
+            "Description": "NWISWeb reference line displayed to Coop level users",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "NWISWeb ref level - Coop",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Operational limit (maximum) floor elevation + 2 ft",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:20.3116295Z",
+                "SuppressData": true,
+                "ReferenceValue": 11.8,
+                "SecondaryReferenceValue": 10.62
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#CCCCCC",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Streamgage shelter floor - above which flood water may impact data",
+            "Type": "None",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:20.8949366Z",
+                "SuppressData": false,
+                "ReferenceValue": 9.002
+              }
+            ],
+            "Severity": 0,
+            "Description": "Display reference value",
+            "DisplayColor": "#00CCFF",
+            "ReferenceCode": "NWISWeb ref level - Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Operational limit (minimum)",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:20.5574924Z",
+                "SuppressData": true,
+                "ReferenceValue": 2.1,
+                "SecondaryReferenceValue": 2.3
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values below a specified threshold limit",
+            "DisplayColor": "#666666",
+            "ReferenceCode": "Operational limit - low-Public",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Gage height, feet",
+        "parent_time_series_id": "24860f605aca4f3bb87fc8a6ccb60b2d",
+        "data_gap_interval": "PT1H12M"
+      },
+      "id": "a3a352c3487a46cf8378b6480bf04bff",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "c8031cd8ad6847c58eac00703d6ecb6f",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": null,
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-11-27T08:27:56.530923",
+        "begin": "1982-03-14T00:00:00.000001",
+        "end": "2026-04-01T00:00:00.000001",
+        "begin_utc": "1982-03-14T05:00:00+00:00",
+        "end_utc": "2026-04-01T04:00:00+00:00",
+        "computation_period_identifier": "Water Year",
+        "computation_identifier": "Max At Event Time",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "e5753ffb20a8410f8b2bc0d9eff1ee5b",
+        "data_gap_interval": null
+      },
+      "id": "c8031cd8ad6847c58eac00703d6ecb6f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    }
+  ],
+  "numberReturned": 10,
+  "links": [
+    {
+      "rel": "next",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?cursor=YzgwMzFjZDhhZDY4NDdjNThlYWMwMDcwM2Q2ZWNiNmY&monitoring_location_id=USGS-0423205010&f=json",
+      "type": "application/geo+json",
+      "title": "Items (next)"
+    },
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "title": "This document as GeoJSON",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=json&monitoring_location_id=USGS-0423205010"
+    },
+    {
+      "rel": "alternate",
+      "type": "application/ld+json",
+      "title": "This document as RDF (JSON-LD)",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=jsonld&monitoring_location_id=USGS-0423205010"
+    },
+    {
+      "type": "text/html",
+      "rel": "alternate",
+      "title": "This document as HTML",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=html&monitoring_location_id=USGS-0423205010"
+    },
+    {
+      "type": "text/csv; charset=utf-8",
+      "rel": "alternate",
+      "title": "This document as CSV",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=csv&monitoring_location_id=USGS-0423205010"
+    },
+    {
+      "type": "application/json",
+      "title": "Time series metadata",
+      "rel": "collection",
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata"
+    }
+  ],
+  "timeStamp": "2026-12-11T21:00:21.734350Z"
+}
