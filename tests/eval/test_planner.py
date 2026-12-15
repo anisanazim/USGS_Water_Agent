@@ -156,6 +156,17 @@ async def test_planner_fm08_no_parameter_station_query(planner: QueryPlanner):
         assert plan.filters.get("parameter_code") is not None
 
 
+@pytest.mark.asyncio
+async def test_station_daily_water_temperature(planner: QueryPlanner):
+    case = FAILURE_MODES["FM-10"]
+    expected = case["expected_planner"]
+    plan = await planner.plan(case["query"], RequestContext(request_id="test_fm10"))
+    assert plan.intent == QueryIntent(expected["intent"])
+    assert plan.modality == ParameterModality(expected["modality"])
+    assert plan.filters.get("monitoring_location_id") == expected["filters"]["monitoring_location_id"]
+    assert plan.clarification_needed is None
+
+
 TEMPORAL_CASES = [c for c in FAILURE_MODES.values() if c["id"].startswith("TEMP-")]
 
 

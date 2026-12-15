@@ -43,7 +43,8 @@ async def test_fetch_all_pages_truncation():
 
 
 @pytest.mark.asyncio
-async def test_continuous_observation_bounded_branch():
+@pytest.mark.parametrize("statistic,label", [(None, "mean"), ("00001", "maximum")])
+async def test_continuous_observation_bounded_branch(statistic, label):
     """Daily continuous query strips non-queryables, builds datetime interval, sets sortby='-time',
     and formats the bounded reply with first/last dates."""
     mock_process = AsyncMock()
@@ -94,6 +95,8 @@ async def test_continuous_observation_bounded_branch():
         },
         semantic={"parameter": "streamflow"},
     )
+    if statistic:
+        plan.filters["statistic_id"] = statistic
     ctx = RequestContext(request_id="test-daily-bound")
 
     await handle_observation(
@@ -129,7 +132,11 @@ async def test_continuous_observation_bounded_branch():
     assert mock_context.reply.called
     reply_text = mock_context.reply.call_args[0][0]
     assert "2020-01-01 to 2023-07-31" in reply_text
-    assert "Retrieved **all 2** daily values" in reply_text
+    assert passed_filters["statistic_id"] == (statistic or "00003")
+    assert f"Retrieved **all 2** daily {label} values" in reply_text
+    assert f"daily {label} values" in mock_process.create_artifact.call_args.kwargs["description"]
+    note = "Values are daily means (statistic 00003). Ask for daily maximum or minimum if you need those."
+    assert (note in reply_text) == (statistic is None)
     assert "Dates range from 2020-01-01 to 2023-07-31." in reply_text
     assert "Most recent value: 150" in reply_text
     assert mock_context.reply.call_args.kwargs["data"]["result"]["complete"] is True
@@ -268,7 +275,7 @@ async def test_latest_n_with_fixed_limit_not_marked_truncated():
     )
 
     reply_text = mock_context.reply.call_args[0][0]
-    assert "Retrieved **all 5** daily values of streamflow at **USGS-02087500**." in reply_text
+    assert "Retrieved **all 5** daily mean values of streamflow at **USGS-02087500**." in reply_text
     assert "This is the complete result; nothing was truncated." in reply_text
     assert "capped" not in reply_text.lower()
     meta = mock_process.create_artifact.call_args[1]["metadata"]

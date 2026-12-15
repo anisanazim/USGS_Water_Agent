@@ -39,6 +39,7 @@ logger = logging.getLogger(__name__)
 
 LATEST_READINGS_COUNT = 5
 STATION_METADATA_TIMEOUT = 15
+STATISTIC_LABELS = {"00001": "maximum", "00002": "minimum", "00003": "mean"}
 
 
 def _series_description(series: list[dict[str, Any]]) -> str:
@@ -156,8 +157,7 @@ async def handle_observation(
                 await process.log("Station series matching branch: missing statistic.")
                 name = matched_series[0].get("parameter_name")
                 parameter = f"{name} ({param_code})" if name else param_code
-                labels = {"00001": "maximum", "00002": "minimum", "00003": "mean"}
-                options = ", ".join(f"{code} {labels[code]}" if code in labels else code for code in available)
+                options = ", ".join(f"{code} {STATISTIC_LABELS[code]}" if code in STATISTIC_LABELS else code for code in available)
                 await context.reply(
                     f"{station} has daily series for {parameter}. Available statistics: {options or 'not specified'}. "
                     f"Requested statistic {requested_statistic} is unavailable. Which statistic would you like?",
@@ -409,6 +409,14 @@ async def handle_observation(
         route_reasons.append(f"modality={mod_label}, no discrete parameter resolved")
     await process.log(f"Routing to continuous Daily OGC API (reason: {', '.join(route_reasons)}).")
 
+    defaulted_statistic = not plan.filters.get("statistic_id")
+    if defaulted_statistic:
+        plan.filters["statistic_id"] = "00003"
+        await process.log("No statistic requested; using daily mean (00003).")
+    statistic_id = plan.filters["statistic_id"]
+    label = STATISTIC_LABELS.get(statistic_id, f"statistic {statistic_id}")
+    daily_label = f"daily {label} values"
+
     dropped_keys = []
     ogc_filters: dict[str, str] = {}
     for k, v in plan.filters.items():
@@ -573,10 +581,10 @@ async def handle_observation(
             else None
         )
         summary = ResultSummary(
-            kind_label="daily values",
+            kind_label=daily_label,
             subject=param_desc,
             scope=scope,
-            unit_label="daily values",
+            unit_label=daily_label,
             total_available=None if result.truncated else len(readings),
             retrieved=len(readings),
             window=_format_ogc_window(dt),
@@ -591,10 +599,10 @@ async def handle_observation(
         )
     else:
         summary = ResultSummary(
-            kind_label="daily values",
+            kind_label=daily_label,
             subject=param_desc,
             scope=scope,
-            unit_label="daily values",
+            unit_label=daily_label,
             total_available=len(readings),
             retrieved=len(readings),
             window=f"latest {len(readings)}",
@@ -604,4 +612,6 @@ async def handle_observation(
             inline_items=inline_items,
         )
 
+    if defaulted_statistic:
+        summary.notes.append("Values are daily means (statistic 00003). Ask for daily maximum or minimum if you need those.")
     await send_result(context, process, plan, summary, artifact_content, artifact_metadata)
