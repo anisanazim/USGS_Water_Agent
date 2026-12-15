@@ -90,6 +90,26 @@ async def test_matched_temperature_skips_discrete(term, semantic):
 
 
 @pytest.mark.asyncio
+async def test_planner_code_fallback_for_daily_conductance():
+    _, process, fetcher = await run_handler("00095", semantic={"parameter": "specific conductance at 25C"})
+    process.log.assert_any_await("Station series matching branch: matched by planner code 00095")
+    assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00095"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("term,code,reply", [
+    ("dissolved oxygen", "00300", "has no daily sensor series"),
+    ("gage height sensor level", "00065", "has no daily sensor series"),
+    ("water", "00095", "Several daily sensor parameters"),
+])
+async def test_planner_code_cannot_override_missing_daily_series_or_ambiguity(term, code, reply):
+    context, process, fetcher = await run_handler(code, semantic={"parameter": term})
+    assert reply in context.reply.call_args.args[0]
+    fetcher.fetch_daily_values.assert_not_called()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_streamflow_daily_match():
     _, _, fetcher = await run_handler("streamflow", statistic="00003")
     fetcher.fetch_daily_values.assert_awaited_once()
@@ -173,5 +193,6 @@ async def test_metadata_projection_includes_daily_fields():
     fetcher._fetch_all_pages = AsyncMock(return_value=PagedResult(features=[], source_urls=[], truncated=False))
     await fetcher.fetch_time_series_metadata({"monitoring_location_id": "USGS-0423205010"})
     projection = fetcher._fetch_all_pages.call_args.args[1]["properties"].split(",")
+    assert "parameter_description" in projection
     assert "statistic_id" in projection and "computation_period_identifier" in projection
     await fetcher.aclose()

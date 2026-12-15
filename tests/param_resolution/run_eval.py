@@ -50,6 +50,8 @@ def passes(case, got):
                      (got["status"] == "resolved" and got.get("codes") == ["00010"])))
     if got["status"] != expected["status"]:
         return False
+    if case["context"]["station_fixture"] and expected["status"] == "ambiguous":
+        return set(got["codes"]) == set(expected["codes"])
     if "family" in expected:
         return got.get("family") == expected["family"]
     return not expected["codes"] or bool(set(expected["codes"]) & set(got.get("codes", [])))

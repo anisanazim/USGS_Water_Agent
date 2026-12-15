@@ -430,5 +430,48 @@
       ],
       "status": "resolved"
     }
+  },
+  {
+    "id": "case-33",
+    "term": "specific conductance",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00095"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-34",
+    "term": "conductivity",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00095"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-35",
+    "term": "water",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00010",
+        "00095"
+      ],
+      "status": "ambiguous"
+    }
   }
 ]

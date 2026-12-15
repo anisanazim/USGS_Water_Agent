@@ -56,7 +56,10 @@ def match_station_series(term: str, series: list[dict[str, Any]]) -> SeriesMatch
                 matches.append(s)
             continue
         name_words = _words(s.get("parameter_name") or "")
-        if words and name_words and (words <= name_words or name_words <= words):
+        if words and (
+            (name_words and (words <= name_words or name_words <= words))
+            or words <= _words(s.get("parameter_description") or "")
+        ):
             matches.append(s)
     codes = {s["parameter_code"] for s in matches}
     status = "matched" if len(codes) == 1 else "ambiguous" if codes else "none"

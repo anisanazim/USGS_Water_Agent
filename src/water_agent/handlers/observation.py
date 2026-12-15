@@ -119,7 +119,10 @@ async def handle_observation(
     if station_path:
         term = str(param_code or plan.semantic.get("parameter") or plan.semantic.get("measurement") or "")
         # A planner-resolved code must not overwrite the user's semantic term.
-        if term.isdigit() and len(term) == 5:
+        planner_code = str(param_code or "").strip()
+        if not (planner_code.isdigit() and len(planner_code) == 5):
+            planner_code = None
+        if planner_code:
             term = str(plan.semantic.get("parameter") or plan.semantic.get("measurement") or term)
         try:
             async def fetch_metadata():
@@ -142,6 +145,10 @@ async def handle_observation(
                 await context.reply(INORGANIC_CARBON_UNSUPPORTED_MSG, data=plan.model_dump())
                 return
         else:
+            if match.status == "none" and planner_code and term != planner_code:
+                match = match_station_series(planner_code, series)
+                if match.status == "matched":
+                    await process.log(f"Station series matching branch: matched by planner code {planner_code}")
             await process.log(f"Station series matching branch: {match.status} for {station}, {term!r}.")
             if match.status == "none":
                 await context.reply(
