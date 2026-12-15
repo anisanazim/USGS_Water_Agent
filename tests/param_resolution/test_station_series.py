@@ -18,7 +18,9 @@ CASES = [c for c in json.loads((ROOT / "golden.json").read_text()) if c["context
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c["term"])
 def test_station_golden(case):
-    assert passes(case, station_resolver(case["term"], "continuous", SERIES))
+    fixture = json.loads((ROOT / "fixtures" / case["context"]["station_fixture"]).read_text())
+    series = [f["properties"] for f in fixture["features"]]
+    assert passes(case, station_resolver(case["term"], "continuous", series))
 
 
 @pytest.mark.parametrize("term", ["streamflow", "flow", "stream flow", "daily mean discharge readings"])
@@ -32,6 +34,8 @@ def test_ambiguous_and_whole_words():
     series = [{"parameter_code": "00010", "parameter_name": "Temperature, water"},
               {"parameter_code": "00020", "parameter_name": "Temperature, air"}]
     assert match_station_series("temperature", series).status == "ambiguous"
+    assert match_station_series("water air temperature levels", series).status == "ambiguous"
+    assert match_station_series("temper", [{"parameter_code": "00010", "parameter_name": "daily data"}]).status == "none"
     assert match_station_series("temper", series).status == "none"
     assert match_station_series("daily readings", series).status == "none"
     assert match_station_series("00010", series).status == "matched"
@@ -92,6 +96,18 @@ async def test_streamflow_daily_match():
     filters = fetcher.fetch_daily_values.call_args.args[0]
     assert filters["parameter_code"] == "00060"
     assert filters["statistic_id"] == "00003"
+
+
+@pytest.mark.asyncio
+async def test_default_mean_unavailable():
+    features = [f for f in FIXTURE["features"] if f["properties"].get("statistic_id") in ("00001", "00002")]
+    context, process, fetcher = await run_handler("temperature", features=features)
+    process.log.assert_any_await("No statistic requested; using daily mean (00003).")
+    reply = context.reply.call_args.args[0]
+    assert "Available statistics: 00001 maximum, 00002 minimum." in reply
+    assert "00003" in reply and "Which statistic" in reply
+    fetcher.fetch_daily_values.assert_not_called()
+    process.create_artifact.assert_not_called()
 
 
 @pytest.mark.asyncio

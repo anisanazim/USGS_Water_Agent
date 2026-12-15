@@ -1,0 +1,12 @@
+{
+  "features": [
+    {
+      "properties": {
+        "parameter_code": "00300",
+        "parameter_name": "Dissolved oxygen",
+        "statistic_id": "00003",
+        "computation_period_identifier": "Daily"
+      }
+    }
+  ]
+}

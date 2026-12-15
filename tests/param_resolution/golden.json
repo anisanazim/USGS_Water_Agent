@@ -390,5 +390,45 @@
       ],
       "status": "resolved"
     }
+  },
+  {
+    "id": "case-30",
+    "term": "dissolved oxygen concentrations",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "synthetic_dissolved_oxygen.json"
+    },
+    "expect": {
+      "codes": [
+        "00300"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-31",
+    "term": "dissolved oxygen concentrations",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [],
+      "status": "not_found"
+    }
+  },
+  {
+    "id": "case-32",
+    "term": "water temperature levels",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": "USGS-0423205010_time_series.json"
+    },
+    "expect": {
+      "codes": [
+        "00010"
+      ],
+      "status": "resolved"
+    }
   }
 ]

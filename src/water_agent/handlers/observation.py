@@ -73,6 +73,11 @@ def _normalize_daily_feature(feature: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+async def _apply_daily_mean(plan: QueryPlan, process: Any) -> None:
+    plan.filters["statistic_id"] = "00003"
+    await process.log("No statistic requested; using daily mean (00003).")
+
+
 async def handle_observation(
     context: ResponseContext,
     process: Any,
@@ -109,6 +114,7 @@ async def handle_observation(
     family_obj = None
     discrete_param = None
     matched_series = []
+    defaulted_statistic = not plan.filters.get("statistic_id")
     station_resolved = False
     if station_path:
         term = str(param_code or plan.semantic.get("parameter") or plan.semantic.get("measurement") or "")
@@ -151,16 +157,19 @@ async def handle_observation(
                 return
             matched_series = match.matched_series
             param_code = matched_series[0]["parameter_code"]
-            requested_statistic = plan.filters.get("statistic_id")
+            if defaulted_statistic:
+                await _apply_daily_mean(plan, process)
+            requested_statistic = plan.filters["statistic_id"]
             available = sorted({str(s["statistic_id"]) for s in matched_series if s.get("statistic_id")})
-            if requested_statistic and str(requested_statistic) not in available:
+            if str(requested_statistic) not in available:
                 await process.log("Station series matching branch: missing statistic.")
                 name = matched_series[0].get("parameter_name")
                 parameter = f"{name} ({param_code})" if name else param_code
                 options = ", ".join(f"{code} {STATISTIC_LABELS[code]}" if code in STATISTIC_LABELS else code for code in available)
                 await context.reply(
                     f"{station} has daily series for {parameter}. Available statistics: {options or 'not specified'}. "
-                    f"Requested statistic {requested_statistic} is unavailable. Which statistic would you like?",
+                    f"{'Default' if defaulted_statistic else 'Requested'} statistic {requested_statistic} "
+                    "is unavailable. Which statistic would you like?",
                     data=plan.model_dump(),
                 )
                 return
@@ -409,10 +418,8 @@ async def handle_observation(
         route_reasons.append(f"modality={mod_label}, no discrete parameter resolved")
     await process.log(f"Routing to continuous Daily OGC API (reason: {', '.join(route_reasons)}).")
 
-    defaulted_statistic = not plan.filters.get("statistic_id")
-    if defaulted_statistic:
-        plan.filters["statistic_id"] = "00003"
-        await process.log("No statistic requested; using daily mean (00003).")
+    if defaulted_statistic and not station_resolved:
+        await _apply_daily_mean(plan, process)
     statistic_id = plan.filters["statistic_id"]
     label = STATISTIC_LABELS.get(statistic_id, f"statistic {statistic_id}")
     daily_label = f"daily {label} values"

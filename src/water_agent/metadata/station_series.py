@@ -47,10 +47,17 @@ def match_station_series(term: str, series: list[dict[str, Any]]) -> SeriesMatch
     code = term.strip()
     words = _words(term)
     exact = bool(re.fullmatch(r"[0-9]{5}", code))
-    matches = [s for s in series if s.get("parameter_code") and (
-        s["parameter_code"] == code if exact else
-        bool(words) and words <= _words(s.get("parameter_name") or "")
-    )]
+    matches = []
+    for s in series:
+        if not s.get("parameter_code"):
+            continue
+        if exact:
+            if s["parameter_code"] == code:
+                matches.append(s)
+            continue
+        name_words = _words(s.get("parameter_name") or "")
+        if words and name_words and (words <= name_words or name_words <= words):
+            matches.append(s)
     codes = {s["parameter_code"] for s in matches}
     status = "matched" if len(codes) == 1 else "ambiguous" if codes else "none"
     return SeriesMatch(status, matches, list(series))
