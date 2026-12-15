@@ -5,7 +5,7 @@ ReferenceSearchTool.search result, not any matching candidate buried in the list
 Discrete results use resolve_discrete_parameter unchanged. All inputs and metadata
 are local; no network is required. Pending proposals are not scored.
 
-| Category | Before | After |
+| Category | Before (national only) | After (complete station fixture) |
 | --- | ---: | ---: |
 | Continuous, no station | 11/14 (78.57%) | 11/14 (78.57%) |
 | Discrete | 8/9 (88.89%) | 8/9 (88.89%) |
@@ -20,12 +20,11 @@ The four failures below remain intentionally unchanged.
 ## Station evaluation scope
 
 The station adapter exercises the pure matcher over all fixture series. The
-supplied fixture contains **no Daily discharge or gage-height series**: discharge
-is Water Year, and gage height is Water Year/Points. Thus the five specified
-golden expectations validate matching, not daily availability. Handler tests
-separately verify that those non-daily series are excluded and produce no daily
-fetch or artifact. A synthetic Daily discharge series verifies successful
-streamflow fetching. The original fixture and human expectations are unchanged.
+fixture is the complete 14-series response for USGS-0423205010. The golden
+cases check matching across all periods. Handler tests verify that streamflow
+uses the real Daily discharge series (00060, mean 00003) and that gage height
+(00065, Water Year and Points only) produces no daily fetch or artifact.
+The golden expectations are unchanged.
 
 Metadata failure/timeout intentionally preserves old behavior, including the
 temperature-to-conductance defect in that fallback only. Successful station
@@ -52,7 +51,7 @@ mock metadata; their original daily-fetch and temporal assertions are unchanged.
 One full run hit an existing flaky count assertion because a random artifact UUID
 contained `777`; the unchanged test and full suite passed on rerun (333 passed).
 
-## Files changed across the two commits
+## Files changed on this branch
 
 - [Golden cases](golden.json), [pending proposals](golden_pending_review.json),
   [station fixture](fixtures/USGS-0423205010_time_series.json)

@@ -39,7 +39,10 @@ def test_ambiguous_and_whole_words():
 
 
 def test_daily_filter():
-    assert {s["parameter_code"] for s in daily_series(SERIES)} == {"00010", "00095"}
+    assert len(SERIES) == 14
+    daily = daily_series(SERIES)
+    assert {s["parameter_code"] for s in daily} == {"00010", "00060", "00095"}
+    assert [s["statistic_id"] for s in daily if s["parameter_code"] == "00060"] == ["00003"]
     assert daily_series([{"parameter_code": "00060"}]) == [{"parameter_code": "00060"}]
     assert daily_series([{"statistic_id": "00003"}, {"statistic_id": None}]) == [{"statistic_id": "00003"}]
 
@@ -61,7 +64,7 @@ async def run_handler(term, *, statistic=None, features=None, error=None, semant
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("term", ["dissolved oxygen", "streamflow", "00065"])
+@pytest.mark.parametrize("term", ["dissolved oxygen", "gage height", "00065"])
 async def test_none_daily_no_fetch_or_artifact(term):
     context, process, fetcher = await run_handler(term)
     fetcher.fetch_daily_values.assert_not_called()
@@ -84,9 +87,11 @@ async def test_matched_temperature_skips_discrete(term, semantic):
 
 @pytest.mark.asyncio
 async def test_streamflow_daily_match():
-    features = [{"properties": {"parameter_code": "00060", "parameter_name": "Discharge", "statistic_id": "00003", "computation_period_identifier": "Daily"}}]
-    _, _, fetcher = await run_handler("streamflow", features=features)
-    assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00060"
+    _, _, fetcher = await run_handler("streamflow", statistic="00003")
+    fetcher.fetch_daily_values.assert_awaited_once()
+    filters = fetcher.fetch_daily_values.call_args.args[0]
+    assert filters["parameter_code"] == "00060"
+    assert filters["statistic_id"] == "00003"
 
 
 @pytest.mark.asyncio
@@ -94,7 +99,9 @@ async def test_missing_statistic():
     context, process, fetcher = await run_handler("temperature", statistic="00011")
     fetcher.fetch_daily_values.assert_not_called()
     process.create_artifact.assert_not_called()
-    assert "00001, 00002, 00003" in context.reply.call_args.args[0]
+    reply = context.reply.call_args.args[0]
+    assert "Temperature, water (00010)" in reply
+    assert "00001 maximum, 00002 minimum, 00003 mean" in reply
     assert "Which statistic" in context.reply.call_args.args[0]
 
 

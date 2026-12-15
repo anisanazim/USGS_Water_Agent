@@ -11,11 +11,11 @@
         "statistic_id": "00002",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T20:27:49.455588",
+        "last_modified": "2026-12-15T16:27:53.702560",
         "begin": "2021-05-21T00:00:00.000001",
-        "end": "2026-12-11T00:00:00.000001",
+        "end": "2026-12-14T00:00:00.000001",
         "begin_utc": "2021-05-21T04:00:00+00:00",
-        "end_utc": "2026-12-11T05:00:00+00:00",
+        "end_utc": "2026-12-14T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Min",
         "thresholds": [],
@@ -75,11 +75,11 @@
         "statistic_id": "00003",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T05:30:14.130507",
+        "last_modified": "2026-12-15T05:28:05.302818",
         "begin": "1994-11-10T00:00:00.000001",
-        "end": "2026-12-10T00:00:00.000001",
+        "end": "2026-12-14T00:00:00.000001",
         "begin_utc": "1994-11-10T05:00:00+00:00",
-        "end_utc": "2026-12-10T05:00:00+00:00",
+        "end_utc": "2026-12-14T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Mean",
         "thresholds": [],
@@ -107,11 +107,11 @@
         "statistic_id": "00011",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T08:28:31.753333",
+        "last_modified": "2026-12-15T08:27:48.962905",
         "begin": "2026-08-10T00:00:00.000001",
-        "end": "2026-12-11T08:15:00.000001",
+        "end": "2026-12-15T08:15:00.000001",
         "begin_utc": "2026-08-10T00:00:00+00:00",
-        "end_utc": "2026-12-11T08:15:00+00:00",
+        "end_utc": "2026-12-15T08:15:00+00:00",
         "computation_period_identifier": "Points",
         "computation_identifier": "Instantaneous",
         "thresholds": [
@@ -158,11 +158,11 @@
         "statistic_id": "00003",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T05:29:41.895497",
+        "last_modified": "2026-12-15T05:27:58.759149",
         "begin": "2021-05-21T00:00:00.000001",
-        "end": "2026-12-10T00:00:00.000001",
+        "end": "2026-12-14T00:00:00.000001",
         "begin_utc": "2021-05-21T04:00:00+00:00",
-        "end_utc": "2026-12-10T05:00:00+00:00",
+        "end_utc": "2026-12-14T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Mean",
         "thresholds": [],
@@ -190,11 +190,11 @@
         "statistic_id": "00001",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T20:27:57.043484",
+        "last_modified": "2026-12-15T10:27:39.520367",
         "begin": "1994-11-10T00:00:00.000001",
-        "end": "2026-12-11T00:00:00.000001",
+        "end": "2026-12-15T00:00:00.000001",
         "begin_utc": "1994-11-10T05:00:00+00:00",
-        "end_utc": "2026-12-11T05:00:00+00:00",
+        "end_utc": "2026-12-15T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Max",
         "thresholds": [],
@@ -222,11 +222,11 @@
         "statistic_id": "00002",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T10:28:06.002684",
+        "last_modified": "2026-12-15T15:28:04.661623",
         "begin": "1994-11-10T00:00:00.000001",
-        "end": "2026-12-11T00:00:00.000001",
+        "end": "2026-12-15T00:00:00.000001",
         "begin_utc": "1994-11-10T05:00:00+00:00",
-        "end_utc": "2026-12-11T05:00:00+00:00",
+        "end_utc": "2026-12-15T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Min",
         "thresholds": [],
@@ -254,11 +254,11 @@
         "statistic_id": "00001",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T16:30:56.809253",
+        "last_modified": "2026-12-15T19:27:27.082144",
         "begin": "2021-05-21T00:00:00.000001",
-        "end": "2026-12-10T00:00:00.000001",
+        "end": "2026-12-15T00:00:00.000001",
         "begin_utc": "2021-05-21T04:00:00+00:00",
-        "end_utc": "2026-12-10T05:00:00+00:00",
+        "end_utc": "2026-12-15T05:00:00+00:00",
         "computation_period_identifier": "Daily",
         "computation_identifier": "Max",
         "thresholds": [],
@@ -286,11 +286,11 @@
         "statistic_id": "00011",
         "hydrologic_unit_code": "041401010705",
         "state_name": "New York",
-        "last_modified": "2026-12-11T16:30:13.721861",
+        "last_modified": "2026-12-15T16:27:44.754545",
         "begin": "2007-10-01T05:00:00.000001",
-        "end": "2026-12-11T16:15:00.000001",
+        "end": "2026-12-15T16:15:00.000001",
         "begin_utc": "2007-10-01T05:00:00+00:00",
-        "end_utc": "2026-12-11T16:15:00+00:00",
+        "end_utc": "2026-12-15T16:15:00+00:00",
         "computation_period_identifier": "Points",
         "computation_identifier": "Instantaneous",
         "thresholds": [
@@ -414,39 +414,326 @@
         "type": "Point",
         "coordinates": [-77.511972, 43.144833]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "d395d1499d4e47bda1aa4a6aace0c320",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": "00003",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-15T05:28:08.555744",
+        "begin": "1980-12-01T00:00:00.000001",
+        "end": "2026-12-13T00:00:00.000001",
+        "begin_utc": "1980-12-01T05:00:00+00:00",
+        "end_utc": "2026-12-13T05:00:00+00:00",
+        "computation_period_identifier": "Daily",
+        "computation_identifier": "Mean",
+        "thresholds": [],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "e5753ffb20a8410f8b2bc0d9eff1ee5b",
+        "data_gap_interval": null
+      },
+      "id": "d395d1499d4e47bda1aa4a6aace0c320",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "d7015f4cb65043909c4fdf96e5140f8f",
+        "unit_of_measure": "uS/cm",
+        "parameter_name": "Specific cond at 25C",
+        "parameter_code": "00095",
+        "statistic_id": "00011",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-15T10:27:24.844229",
+        "begin": "2021-05-20T21:27:00.000001",
+        "end": "2026-12-15T10:15:00.000001",
+        "begin_utc": "2021-05-20T21:27:00+00:00",
+        "end_utc": "2026-12-15T10:15:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "SpC (high)",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2022-07-25T20:22:00.0000000-05:00",
+                "AppliedTime": "2022-08-01T19:39:15.8394608Z",
+                "SuppressData": true,
+                "ReferenceValue": 4000
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "0001-01-01T00:00:00.0000000+00:00",
+                "AppliedTime": "2021-08-15T13:40:19.6816937Z",
+                "SuppressData": true,
+                "ReferenceValue": -1
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values below a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - low-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "0001-01-01T00:00:00.0000000+00:00",
+                "AppliedTime": "2021-08-15T13:39:52.9498571Z",
+                "SuppressData": true,
+                "ReferenceValue": 65000
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": "From EXO Sonde",
+        "parameter_description": "Specific conductance, water, unfiltered, microsiemens per centimeter at 25 degrees Celsius",
+        "parent_time_series_id": "e988fb4fbd244efb80bc70958acceef1",
+        "data_gap_interval": "PT2H"
+      },
+      "id": "d7015f4cb65043909c4fdf96e5140f8f",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "e5753ffb20a8410f8b2bc0d9eff1ee5b",
+        "unit_of_measure": "ft^3/s",
+        "parameter_name": "Discharge",
+        "parameter_code": "00060",
+        "statistic_id": "00011",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-15T08:27:59.411311",
+        "begin": "1986-10-01T05:00:00.000001",
+        "end": "2026-12-15T08:15:00.000001",
+        "begin_utc": "1986-10-01T05:00:00+00:00",
+        "end_utc": "2026-12-15T08:15:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "Peak of Record Instantaneous Discharge (3,300 cfs)",
+            "Type": "None",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:34.6646072Z",
+                "SuppressData": false,
+                "ReferenceValue": 3300
+              }
+            ],
+            "Severity": 0,
+            "Description": "NWISWeb reference line displayed to Coop level users",
+            "DisplayColor": "#00CCFF",
+            "ReferenceCode": "NWISWeb ref level - Coop",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:34.4306087Z",
+                "SuppressData": true,
+                "ReferenceValue": 25
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#800000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "Maximum Measured Discharge, Direct Method (2,910 cfs)",
+            "Type": "None",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:34.592708Z",
+                "SuppressData": false,
+                "ReferenceValue": 2910
+              }
+            ],
+            "Severity": 0,
+            "Description": "NWISWeb reference line displayed to Coop level users",
+            "DisplayColor": "#00CCFF",
+            "ReferenceCode": "NWISWeb ref level - Coop",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2016-07-01T00:00:00.0000000-05:00",
+                "AppliedTime": "2017-01-16T23:25:34.2716183Z",
+                "SuppressData": true,
+                "ReferenceValue": 3300
+              }
+            ],
+            "Severity": 0,
+            "Description": "Unspecified threshold value",
+            "DisplayColor": "#FF0000",
+            "ReferenceCode": "AQUARIUS only",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Discharge, cubic feet per second",
+        "parent_time_series_id": "a3a352c3487a46cf8378b6480bf04bff",
+        "data_gap_interval": "PT1H12M"
+      },
+      "id": "e5753ffb20a8410f8b2bc0d9eff1ee5b",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "efa65626c9bc43d7bcd789a8562d5f39",
+        "unit_of_measure": "degC",
+        "parameter_name": "Temperature, water",
+        "parameter_code": "00010",
+        "statistic_id": "00011",
+        "hydrologic_unit_code": "041401010705",
+        "state_name": "New York",
+        "last_modified": "2026-12-15T16:27:54.642771",
+        "begin": "2009-10-01T05:00:00.000001",
+        "end": "2026-12-15T16:15:00.000001",
+        "begin_utc": "2009-10-01T05:00:00+00:00",
+        "end_utc": "2026-12-15T16:15:00+00:00",
+        "computation_period_identifier": "Points",
+        "computation_identifier": "Instantaneous",
+        "thresholds": [
+          {
+            "Name": "VERY HIGH",
+            "Type": "ThresholdAbove",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2021-03-01T01:00:00.0000000-05:00",
+                "AppliedTime": "2021-08-15T14:02:01.536467Z",
+                "SuppressData": true,
+                "ReferenceValue": 40
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values above a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - high-Public",
+            "ProcessingOrder": "Suppression"
+          },
+          {
+            "Name": "VERY LOW",
+            "Type": "ThresholdBelow",
+            "Periods": [
+              {
+                "EndTime": "9999-12-31T23:59:59.9999999+00:00",
+                "StartTime": "2021-03-01T01:00:00.0000000-05:00",
+                "AppliedTime": "2021-08-15T13:44:37.4078266Z",
+                "SuppressData": true,
+                "ReferenceValue": -2
+              }
+            ],
+            "Severity": 0,
+            "Description": "Values below a specified threshold limit",
+            "DisplayColor": "#990600",
+            "ReferenceCode": "Operational limit - low-Public",
+            "ProcessingOrder": "Suppression"
+          }
+        ],
+        "sublocation_identifier": null,
+        "primary": "Primary",
+        "monitoring_location_id": "USGS-0423205010",
+        "web_description": null,
+        "parameter_description": "Temperature, water, degrees Celsius",
+        "parent_time_series_id": "8f5820337e4a49389ca77cf2f6fe5255",
+        "data_gap_interval": "PT1H"
+      },
+      "id": "efa65626c9bc43d7bcd789a8562d5f39",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-77.511972, 43.144833]
+      }
     }
   ],
-  "numberReturned": 10,
+  "numberReturned": 14,
   "links": [
-    {
-      "rel": "next",
-      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?cursor=YzgwMzFjZDhhZDY4NDdjNThlYWMwMDcwM2Q2ZWNiNmY&monitoring_location_id=USGS-0423205010&f=json",
-      "type": "application/geo+json",
-      "title": "Items (next)"
-    },
     {
       "type": "application/geo+json",
       "rel": "self",
       "title": "This document as GeoJSON",
-      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=json&monitoring_location_id=USGS-0423205010"
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=json&monitoring_location_id=USGS-0423205010&limit=1000"
     },
     {
       "rel": "alternate",
       "type": "application/ld+json",
       "title": "This document as RDF (JSON-LD)",
-      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=jsonld&monitoring_location_id=USGS-0423205010"
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=jsonld&monitoring_location_id=USGS-0423205010&limit=1000"
     },
     {
       "type": "text/html",
       "rel": "alternate",
       "title": "This document as HTML",
-      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=html&monitoring_location_id=USGS-0423205010"
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=html&monitoring_location_id=USGS-0423205010&limit=1000"
     },
     {
       "type": "text/csv; charset=utf-8",
       "rel": "alternate",
       "title": "This document as CSV",
-      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=csv&monitoring_location_id=USGS-0423205010"
+      "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata/items?f=csv&monitoring_location_id=USGS-0423205010&limit=1000"
     },
     {
       "type": "application/json",
@@ -455,5 +742,5 @@
       "href": "https://api.waterdata.usgs.gov/ogcapi/v0/collections/time-series-metadata"
     }
   ],
-  "timeStamp": "2026-12-11T21:00:21.734350Z"
+  "timeStamp": "2026-12-15T20:09:31.842407Z"
 }

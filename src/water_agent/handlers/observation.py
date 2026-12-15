@@ -154,8 +154,12 @@ async def handle_observation(
             available = sorted({str(s["statistic_id"]) for s in matched_series if s.get("statistic_id")})
             if requested_statistic and str(requested_statistic) not in available:
                 await process.log("Station series matching branch: missing statistic.")
+                name = matched_series[0].get("parameter_name")
+                parameter = f"{name} ({param_code})" if name else param_code
+                labels = {"00001": "maximum", "00002": "minimum", "00003": "mean"}
+                options = ", ".join(f"{code} {labels[code]}" if code in labels else code for code in available)
                 await context.reply(
-                    f"{station} has daily {param_code} series with available statistics: {', '.join(available) or 'not specified'}. "
+                    f"{station} has daily series for {parameter}. Available statistics: {options or 'not specified'}. "
                     f"Requested statistic {requested_statistic} is unavailable. Which statistic would you like?",
                     data=plan.model_dump(),
                 )
