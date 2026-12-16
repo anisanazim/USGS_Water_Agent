@@ -200,15 +200,35 @@ async def handle_parameter_count(
     if not window_ok:
         return
 
-    if forms:
-        url = await summarize_forms(forms, station_id, spec, samples_fetcher)
-        await process.log(f"Station summary: {url}")
-        await context.reply("\n".join(form.describe() for form in forms), data=plan.model_dump())
-        return
-
     start_date = spec.start.isoformat() if spec and spec.start else None
     end_date = spec.end.isoformat() if spec and spec.end else None
     temporal_meta = spec.to_metadata() if spec is not None else None
+
+    if forms:
+        url = await summarize_forms(forms, station_id, spec, samples_fetcher, count_only=True)
+        await process.log(f"Station summary: {url}")
+        breakdown = [
+            {"code": f.code, "label": f.label, "count": f.count, "first": f.first, "last": f.last}
+            for f in forms
+        ]
+        metadata = {
+            "station_id": station_id, "pcodes": [f.code for f in forms], "source_urls": [url],
+            "date_lower": start_date, "date_upper": end_date, "temporal": temporal_meta,
+            "retrieved_at": datetime.now(timezone.utc).isoformat(),
+        }
+        notes = []
+        if any(f.count and (not f.first or not f.last) for f in forms):
+            notes.append("A dash means the first or last sample date is unavailable for this window.")
+        summary = ResultSummary(
+            kind="count", separate_counts=True, kind_label="discrete counts",
+            subject="for " + (plan.semantic.get("parameter") or plan.filters.get("parameter_code") or family_name),
+            scope=station_id, unit_label="forms", total_available=len(forms), retrieved=len(forms),
+            window=f"{start_date or 'earliest'} to {end_date or 'latest'}" if spec else None,
+            interpretation=spec.format_interpretation() if spec else None,
+            highlights=[form.describe() for form in forms], notes=notes,
+        )
+        await send_result(context, process, plan, summary, {**metadata, "forms": breakdown}, metadata)
+        return
 
     fetcher = samples_fetcher or USGSSamplesFetcher()
     params: dict[str, Any] = {

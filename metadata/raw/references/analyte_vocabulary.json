@@ -10,7 +10,8 @@
     ],
     "labels": {
       "00665": "total phosphorus"
-    }
+    },
+    "modality": "any"
   },
   {
     "terms": [
@@ -23,7 +24,8 @@
     ],
     "labels": {
       "00666": "total dissolved phosphorus"
-    }
+    },
+    "modality": "any"
   },
   {
     "terms": [
@@ -43,7 +45,8 @@
       "00671": "filtered sample, as P",
       "00660": "filtered sample, as PO4",
       "00650": "unfiltered sample, as PO4"
-    }
+    },
+    "modality": "any"
   },
   {
     "terms": [
@@ -60,7 +63,8 @@
     ],
     "labels": {
       "00060": "streamflow"
-    }
+    },
+    "modality": "continuous"
   },
   {
     "terms": [
@@ -75,7 +79,8 @@
     ],
     "labels": {
       "00065": "gage height"
-    }
+    },
+    "modality": "continuous"
   },
   {
     "terms": [
@@ -89,7 +94,8 @@
     ],
     "labels": {
       "00010": "water temperature"
-    }
+    },
+    "modality": "continuous"
   },
   {
     "terms": [
@@ -102,6 +108,7 @@
     ],
     "labels": {
       "00095": "specific conductance"
-    }
+    },
+    "modality": "continuous"
   }
 ]

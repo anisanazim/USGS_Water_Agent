@@ -11,7 +11,6 @@ from water_agent.tools.reference_search import ReferenceSearchTool
     ("SRP", "choose", ["00671", "00660", "70507", "00650"]),
     ("filtered orthophosphate", "choose", ["00671", "00660"]),
     ("unfiltered orthophosphate as PO4", "resolved", ["00650"]),
-    ("water, temperatures", "resolved", ["00010"]),
     ("zzqx flux", "not_found", []),
 ])
 def test_resolution_steps(term, status, codes):
@@ -35,3 +34,21 @@ def test_ranked_search_and_daily_prior():
     rows = ReferenceSearchTool(None).search("parameter_code", "mercury", modality="discrete")
     assert [row["resolved_value"] for row in rows] == ambiguous.codes
     assert all(row["clarification_needed"] for row in rows)
+
+
+def test_sensor_vocabulary_scope():
+    for modality in (None, "continuous"):
+        assert resolve("water, temperatures", {"modality": modality}).codes == ["00010"]
+        assert resolve("water level measurements", {"modality": modality}).codes == ["00065"]
+        assert resolve("conductivity", {"modality": modality}).codes == ["00095"]
+    for term in ("specific conductance", "conductivity"):
+        result = resolve(term, {"modality": "discrete"})
+        assert result.family == "electrical_conductivity" and len(result.codes) > 1
+
+
+def test_measurement_words_across_resolution_steps():
+    assert resolve("00665 records").codes == ["00665"]
+    assert resolve("inorganic carbon samples").status == "unsupported"
+    assert resolve("data observations results").status == "not_found"
+    assert resolve("oxygen dissolved readings", {"modality": "continuous"}).codes == ["00300"]
+    assert resolve("nitrate amount").family == "nitrate"

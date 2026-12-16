@@ -1,5 +1,24 @@
 # Parameter resolution evaluation
 
+## Measurement words and modality scope
+
+| Category | Before (078316c) | After |
+| --- | ---: | ---: |
+| Continuous | 18/18 (100%) | 18/18 (100%) |
+| Discrete | 16/16 (100%) | 16/16 (100%) |
+| Unknown | 1/1 (100%) | 1/1 (100%) |
+| Station | 11/11 (100%) | 11/11 (100%) |
+| Reworded | 0/12 (0%) | 12/12 (100%) |
+| Overall | 46/58 (79.31%) | 58/58 (100%) |
+
+Both columns use the expanded set and require family results to include the
+full family code list. Before the fix, ten measurement-word queries returned
+not_found. Discrete "specific conductance" and "conductivity" returned only
+00095 rather than the electrical_conductivity family. No failures remain.
+The threshold stays at 100%. The full offline suite passed (369 tests).
+
+## Original resolver evaluation
+
 The previous set scored 31/35 (88.57%). The expanded set corrects case-17,
 adds seven discrete cases, and promotes four reviewed continuous cases.
 DOC and TOC remain pending and are not scored. A single resolution must return

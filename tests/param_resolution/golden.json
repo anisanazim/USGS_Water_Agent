@@ -638,5 +638,181 @@
         "00065"
       ]
     }
+  },
+  {
+    "id": "case-47",
+    "category": "reworded",
+    "term": "nitrate concentrations",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-48",
+    "category": "reworded",
+    "term": "nitrate samples",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-49",
+    "category": "reworded",
+    "term": "phosphorus readings",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "phosphorus"
+    }
+  },
+  {
+    "id": "case-50",
+    "category": "reworded",
+    "term": "total phosphorus concentrations",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00665"
+      ]
+    }
+  },
+  {
+    "id": "case-51",
+    "category": "reworded",
+    "term": "SRP concentrations",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "choose",
+      "codes": [
+        "00671",
+        "00660",
+        "70507",
+        "00650"
+      ]
+    }
+  },
+  {
+    "id": "case-52",
+    "category": "reworded",
+    "term": "calcium concentrations",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "calcium"
+    }
+  },
+  {
+    "id": "case-53",
+    "category": "reworded",
+    "term": "pH values",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "ph"
+    }
+  },
+  {
+    "id": "case-54",
+    "category": "reworded",
+    "term": "specific conductance",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "electrical_conductivity"
+    }
+  },
+  {
+    "id": "case-55",
+    "category": "reworded",
+    "term": "conductivity",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "electrical_conductivity"
+    }
+  },
+  {
+    "id": "case-56",
+    "category": "reworded",
+    "term": "discharge readings",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00060"
+      ]
+    }
+  },
+  {
+    "id": "case-57",
+    "category": "reworded",
+    "term": "streamflow values",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00060"
+      ]
+    }
+  },
+  {
+    "id": "case-58",
+    "category": "reworded",
+    "term": "water temperature readings",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
   }
 ]

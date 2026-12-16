@@ -15,6 +15,10 @@ from water_agent.metadata.registry import daily_registry
 
 ROOT = Path(__file__).resolve().parents[3] / "metadata/raw/references"
 MARGIN = 1.0
+MEASUREMENT_WORDS = {
+    "concentration", "value", "reading", "record", "measurement", "observation",
+    "result", "sample", "data", "amount",
+}
 VOCABULARY = json.loads((ROOT / "analyte_vocabulary.json").read_text(encoding="utf-8"))
 
 
@@ -26,9 +30,12 @@ class Resolution:
     candidates: list[dict] = field(default_factory=list)
 
 
+def _singular(word):
+    return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+
 def _words(text):
-    return frozenset(w[:-1] if len(w) > 3 and w.endswith("s") else w
-                     for w in re.findall(r"[a-z0-9]+", (text or "").lower()))
+    return frozenset(_singular(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()))
 
 
 @cache
@@ -56,8 +63,14 @@ def _candidate(code, reason, score=0, label=None):
     return dict(code=code, name=name, label=label or name, score=score, reason=reason)
 
 
-def _vocabulary(words):
+FAMILY_WORDS = {_words(alias): name for alias, name in ALIAS_TO_FAMILY.items()}
+FAMILY_WORDS.update({_words(name): name for name in DISCRETE_FAMILIES})
+
+
+def _vocabulary(words, modality):
     for entry in VOCABULARY:
+        if modality is not None and entry["modality"] not in ("any", modality):
+            continue
         for term in entry["terms"]:
             base = _words(term)
             if entry["kind"] == "single":
@@ -78,6 +91,7 @@ def _vocabulary(words):
 def resolve(term: str, context: dict | None = None) -> Resolution:
     modality = (context or {}).get("modality")
     term = term.strip().lower()
+    term = " ".join(w for w in re.findall(r"[a-z0-9]+", term) if _singular(w) not in MEASUREMENT_WORDS)
     if re.fullmatch(r"[0-9]{5}", term):
         return Resolution("resolved", [term], candidates=[_candidate(term, "exact code")])
     if INORGANIC_CARBON_PATTERN.search(term):
@@ -85,11 +99,11 @@ def resolve(term: str, context: dict | None = None) -> Resolution:
     words = _words(term)
     if not words:
         return Resolution("not_found")
-    curated = _vocabulary(words)
+    curated = _vocabulary(words, modality)
     if curated:
         return curated
     if modality != "continuous":
-        key = ALIAS_TO_FAMILY.get(term, term.replace(" ", "_"))
+        key = FAMILY_WORDS.get(words)
         family = DISCRETE_FAMILIES.get(key)
         if family:
             codes = family.major_pcodes or list(family.parameters)

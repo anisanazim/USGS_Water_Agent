@@ -1,3 +1,4 @@
+import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -26,6 +27,7 @@ async def run(codes, *, count=False, station=STATION, term="SRP", window=False, 
              "first_activity": "2020-01-01", "most_recent_activity": "2023-01-01"}
             for i, code in enumerate(codes)]
     fetcher.fetch_station_summary.return_value = ({"Nutrient": rows}, 5, "summary")
+    fetcher.get_results_count.side_effect = [7, 3]
     fetcher.fetch_results.return_value = DiscreteFetchResult(
         [{"pcode": returned or codes[0], "activity_date": "2022-03-01", "result_value": 1}] if codes and not empty_window else [],
         0 if empty_window else 1, ["samples"])
@@ -46,12 +48,31 @@ async def run(codes, *, count=False, station=STATION, term="SRP", window=False, 
 @pytest.mark.asyncio
 async def test_counts_are_separate():
     text, process, fetcher = await run(CODES[:2], count=True)
-    assert len(text.splitlines()) == 4
+    assert sum(" records," in line for line in text.splitlines()) == 4
     assert "00671 (filtered sample, as P): 2 records, 2020-01-01–2023-01-01" in text
     assert "00660 (filtered sample, as PO4): 3 records" in text
     assert "5 records" not in text and "total" not in text
     fetcher.get_results_count.assert_not_called()
-    process.create_artifact.assert_not_called()
+    process.create_artifact.assert_awaited_once()
+    artifact = process.create_artifact.call_args.kwargs
+    assert artifact["description"] in text
+    payload = json.loads(artifact["content"])
+    assert [row["count"] for row in payload["forms"]] == [2, 3, 0, 0]
+    assert "total" not in payload and "count" not in payload
+
+
+@pytest.mark.asyncio
+async def test_partial_window_counts_do_not_download():
+    text, process, fetcher = await run(CODES[:2], count=True, window=True, term="SRP concentrations")
+    fetcher.fetch_results.assert_not_called()
+    params = [call.args[0] for call in fetcher.get_results_count.await_args_list]
+    assert [p["usgsPCode"] for p in params] == CODES[:2]
+    assert all(p["activityStartDateLower"] == "2022-01-01" and
+               p["activityStartDateUpper"] == "2022-12-31" for p in params)
+    assert "7 records" in text and "3 records" in text and "10 records" not in text
+    payload = json.loads(process.create_artifact.call_args.kwargs["content"])
+    assert payload["forms"][0]["first"] is None and payload["forms"][0]["last"] is None
+    assert "2020-01-01" not in text and "2023-01-01" not in text
 
 
 @pytest.mark.asyncio

@@ -5,6 +5,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from water_agent.metadata.param_resolver import MEASUREMENT_WORDS
+
 SYNONYMS = {
     "stream flow": "discharge", "streamflow": "discharge", "flow": "discharge",
     "discharge": "discharge", "gauge height": "gage height",
@@ -12,7 +14,8 @@ SYNONYMS = {
     "temp": "temperature", "conductivity": "specific conductance",
     "conductance": "specific conductance", "specific conductance": "specific conductance",
 }
-_FILLER = set("daily mean max min values readings sensor continuous data".split())
+_FILLER = ({"daily", "mean", "max", "min", "sensor", "continuous"}
+           | MEASUREMENT_WORDS | {word + "s" for word in MEASUREMENT_WORDS})
 _SYNONYM_PATTERN = re.compile(r"\b(?:" + "|".join(
     re.escape(key) for key in sorted(SYNONYMS, key=len, reverse=True)
 ) + r")\b")

@@ -29,6 +29,8 @@ class ResultSummary:
     inline_items: list[str] | None = None  # FULL list of lines; used only if complete and len <= max
     notes: list[str] = field(default_factory=list)  # modality / sample media / temporal-not-applied
 
+    separate_counts: bool = False
+
     def __post_init__(self) -> None:
         if not isinstance(self.warning, str) or not self.warning.strip():
             self.warning = None
@@ -76,7 +78,9 @@ def build_reply_text(
     subj = _subject_phrase(s.subject)
 
     # 1. Status line
-    if s.kind == "count":
+    if s.kind == "count" and s.separate_counts:
+        status = f"Separate counts {subj} {s.preposition} **{s.scope}**."
+    elif s.kind == "count":
         total_n = s.total_available if s.total_available is not None else s.retrieved
         status = (
             f"Found **{total_n:,}** {s.unit_label} {subj} {s.preposition} **{s.scope}**. "
@@ -119,7 +123,9 @@ def build_reply_text(
             sections.append("\n".join(s.inline_items))
 
     # 5. Artifact pointer
-    if s.kind == "count":
+    if s.kind == "count" and s.separate_counts:
+        pointer = f'The per-form counts are in the artifact created in this step: "{description}".'
+    elif s.kind == "count":
         pointer = (
             f'The count and per-code breakdown are in the artifact created in this step: "{description}".'
         )

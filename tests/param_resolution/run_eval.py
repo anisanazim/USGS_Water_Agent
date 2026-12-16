@@ -20,7 +20,7 @@ def current_resolver(term, modality):
                   "unsupported" if result.query_type == "unsupported" else
                   "ambiguous" if result.status == "clarification_needed" else result.status)
         return {"status": status, "codes": result.pcodes,
-                "family": result.family.name if result.family else None}
+                "family": result.family.name if result.family and result.pcodes == result.family.major_pcodes else None}
     tool = ReferenceSearchTool(ReferenceResolver(
         registry=daily_registry,
         store=ReferenceStore(ROOT.parents[1] / "metadata/raw/references")))
@@ -76,7 +76,7 @@ def evaluate(resolver_fn):
                 (ROOT / "fixtures" / fixture).read_text())["features"]]
         got = resolver_fn(case["term"], context["modality"], **kwargs)
         ok = passes(case, got)
-        category = "station" if fixture else context["modality"] or "unknown"
+        category = case.get("category") or ("station" if fixture else context["modality"] or "unknown")
         counts[category][0] += int(ok)
         counts[category][1] += 1
         if not ok:

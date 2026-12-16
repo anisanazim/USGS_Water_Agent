@@ -196,3 +196,9 @@ async def test_metadata_projection_includes_daily_fields():
     assert "parameter_description" in projection
     assert "statistic_id" in projection and "computation_period_identifier" in projection
     await fetcher.aclose()
+
+
+def test_measurement_words_do_not_block_description_matches():
+    result = match_station_series("specific conductance concentrations", SERIES)
+    assert result.status == "matched"
+    assert {s["parameter_code"] for s in result.matched_series} == {"00095"}

@@ -44,10 +44,10 @@ def requested_forms(plan):
     return []
 
 
-async def summarize_forms(forms, station, spec, fetcher):
+async def summarize_forms(forms, station, spec, fetcher, *, count_only=False):
     if fetcher is None:
         async with USGSSamplesFetcher() as client:
-            return await summarize_forms(forms, station, spec, client)
+            return await summarize_forms(forms, station, spec, client, count_only=count_only)
 
     groups, _, url = await fetcher.fetch_station_summary(station, strict=True)
     by_code = {form.code: form for form in forms}
@@ -79,6 +79,15 @@ async def summarize_forms(forms, station, spec, fetcher):
                 # to a partial window. Reuse the bounded result if it is selected.
                 params = {"monitoringLocationIdentifier": station, "activityMediaName": "Water",
                           "usgsPCode": form.code, **spec.to_samples_params()}
+                if count_only:
+                    form.count = await fetcher.get_results_count(params)
+                    # Count responses contain no observation dates. Keep only
+                    # lifetime endpoints known to be inside this window.
+                    if not form.count or (lower and form.first and form.first < lower):
+                        form.first = None
+                    if not form.count or (upper and form.last and form.last > upper):
+                        form.last = None
+                    continue
                 form.fetched = await fetcher.fetch_results(params=params, pcode=form.code)
                 dates = [r["activity_date"] for r in form.fetched.records if r.get("activity_date")]
                 form.count = form.fetched.total_count
