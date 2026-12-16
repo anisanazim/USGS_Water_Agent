@@ -52,9 +52,11 @@ def passes(case, got):
         return False
     if case["context"]["station_fixture"] and expected["status"] == "ambiguous":
         return set(got["codes"]) == set(expected["codes"])
+    if expected["status"] == "choose":
+        return set(got["codes"]) == set(expected["codes"])
     if "family" in expected:
         return got.get("family") == expected["family"]
-    return not expected["codes"] or bool(set(expected["codes"]) & set(got.get("codes", [])))
+    return got.get("codes", []) == expected["codes"]
 
 
 def evaluate(resolver_fn):

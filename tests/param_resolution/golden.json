@@ -229,9 +229,10 @@
       "station_fixture": null
     },
     "expect": {
-      "codes": [],
-      "status": "resolved",
-      "family": "phosphorus"
+      "codes": [
+        "00665"
+      ],
+      "status": "resolved"
     }
   },
   {
@@ -472,6 +473,170 @@
         "00095"
       ],
       "status": "ambiguous"
+    }
+  },
+  {
+    "id": "case-36",
+    "term": "TP",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00665"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-37",
+    "term": "TDP",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00666"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-38",
+    "term": "total dissolved phosphorus",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00666"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-39",
+    "term": "SRP",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00671",
+        "00660",
+        "70507",
+        "00650"
+      ],
+      "status": "choose"
+    }
+  },
+  {
+    "id": "case-40",
+    "term": "soluble reactive phosphorus",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00671",
+        "00660",
+        "70507",
+        "00650"
+      ],
+      "status": "choose"
+    }
+  },
+  {
+    "id": "case-41",
+    "term": "orthophosphate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00671",
+        "00660",
+        "70507",
+        "00650"
+      ],
+      "status": "choose"
+    }
+  },
+  {
+    "id": "case-42",
+    "term": "filtered orthophosphate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00671",
+        "00660"
+      ],
+      "status": "choose"
+    }
+  },
+  {
+    "id": "case-43",
+    "term": "temp water",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
+  },
+  {
+    "id": "case-44",
+    "term": "water temperatures",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
+  },
+  {
+    "id": "case-45",
+    "term": "discharges",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00060"
+      ]
+    }
+  },
+  {
+    "id": "case-46",
+    "term": "height gauge",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00065"
+      ]
     }
   }
 ]
