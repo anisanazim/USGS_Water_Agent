@@ -154,9 +154,9 @@ async def test_ambiguous_handler():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("error", [RuntimeError("offline"), TimeoutError("timed out")])
-async def test_metadata_error_old_behavior(error):
+async def test_metadata_error_uses_national_temperature(error):
     _, process, fetcher = await run_handler("temperature", error=error)
-    assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00095"
+    assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00010"
     assert any("fallback" in c.args[0] for c in process.log.call_args_list)
 
 

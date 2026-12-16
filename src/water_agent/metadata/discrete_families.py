@@ -137,6 +137,7 @@ class DiscreteResolutionResult:
     pcodes: list[str]
     candidates: list[dict[str, Any]] | None = None
     message: str | None = None
+    choose_form: bool = False
 
 
 _PARAMETER_UNITS_CACHE: dict[str, str] | None = None
@@ -310,115 +311,38 @@ def resolve_discrete_parameter(
     term: str,
     query_type: Literal["spatial", "value", "count"] = "value",
 ) -> DiscreteResolutionResult:
-    """Resolve a parameter term to a discrete parameter family and its parameter codes.
+    """Adapt national resolution to the existing Samples interface."""
+    from water_agent.metadata.param_resolver import resolve
 
-    Contract: Flat lookup table, no auto-resolution, no dominance threshold,
-    and no merging across parameter codes.
-    """
-    term_clean = term.strip().lower()
-
-    # Guard: inorganic carbon (including DIC/PIC) is not supported
-    if INORGANIC_CARBON_PATTERN.search(term_clean):
+    result = resolve(term, {"modality": "discrete"})
+    if result.status == "unsupported":
+        return DiscreteResolutionResult("clarification_needed", "unsupported", None, [], [],
+                                        INORGANIC_CARBON_UNSUPPORTED_MSG)
+    if result.status == "not_found":
+        return DiscreteResolutionResult("not_found", query_type, None, [],
+                                        message=f"No discrete parameter family matched '{term}'.")
+    if result.status == "choose":
         return DiscreteResolutionResult(
-            status="clarification_needed",
-            query_type="unsupported",
-            family=None,
-            pcodes=[],
-            candidates=[],
-            message=INORGANIC_CARBON_UNSUPPORTED_MSG,
+            "resolved", query_type, get_family_for_pcode(result.codes[0]), result.codes,
+            result.candidates, "Choose a sample form.", choose_form=True,
         )
-
-    # Find matching family: priority 1 is exact family name or exact pcode
-    family = None
-    for fam_name, fam in DISCRETE_FAMILIES.items():
-        if term_clean == fam_name.lower() or term_clean.replace(" ", "_") == fam_name.lower():
-            family = fam
-            break
-        if any(term_clean == p.pcode for p in fam.parameters.values()):
-            family = fam
-            break
-
-    # Priority 1b: Exact alias match (e.g. "ca", "mg", "do", "srp", "tp", "ec", "tss")
-    if not family and term_clean in ALIAS_TO_FAMILY:
-        family = DISCRETE_FAMILIES.get(ALIAS_TO_FAMILY[term_clean])
-
-    # Priority 2: Whole-word family name match (e.g. "total phosphorus" -> "phosphorus")
-    # Must use word boundaries so short family names like "ph" do not match inside "phosphorus" or "orthophosphate"
-    if not family:
-        for fam_name, fam in DISCRETE_FAMILIES.items():
-            pattern = r'\b' + re.escape(fam_name.lower()) + r'\b'
-            if re.search(pattern, term_clean):
-                family = fam
-                break
-
-    # Priority 3: characteristic name or descriptor match
-    if not family:
-        for fam_name, fam in DISCRETE_FAMILIES.items():
-            for p in fam.parameters.values():
-                c_name = p.characteristic_name.lower()
-                desc = p.descriptor.lower()
-                if (len(term_clean) > 2 and (term_clean == c_name or term_clean in c_name)) or (len(term_clean) > 2 and (term_clean == desc or term_clean in desc and "," not in term_clean)):
-                    family = fam
-                    break
-            if family:
-                break
-
-    if not family:
-        # Step 3b: Parameters outside the 9 verified families (e.g. mercury)
-        catalog_matches = search_catalog_characteristics(term)
-        if catalog_matches:
-            cap_term = term.strip().capitalize()
-            candidates_formatted = "\n".join(
-                [
-                    f"- **{m['pcode']}**: {m['descriptor']}" + (f" ({m['unit']})" if m.get("unit") else "") + f" [{m['group']}]"
-                    for m in catalog_matches[:10]
-                ]
-            )
-            return DiscreteResolutionResult(
-                status="clarification_needed",
-                query_type=query_type,
-                family=None,
-                pcodes=[m["pcode"] for m in catalog_matches],
-                candidates=catalog_matches,
-                message=(
-                    f"{cap_term} is not in the verified parameter catalog. "
-                    f"The following parameter codes match this characteristic in the USGS registry:\n\n"
-                    f"{candidates_formatted}\n\n"
-                    f"Which parameter code would you like to query?"
-                ),
-            )
+    if result.status == "ambiguous":
+        # A comma-qualified sensor abbreviation is not a Samples descriptor.
+        if "," in term and not search_catalog_characteristics(term):
+            return DiscreteResolutionResult("not_found", query_type, None, [])
+        if not any(get_catalog_parameter(c) or get_parameter(c) for c in result.codes):
+            return DiscreteResolutionResult("not_found", query_type, None, [])
+        candidates = [dict(c, pcode=c["code"], descriptor=c["label"]) for c in result.candidates]
+        options = "\n".join(f"- **{c['code']}**: {c['label']}" for c in candidates)
+        intro = (f"{term.strip().capitalize()} is not in the verified parameter catalog. "
+                 "The following parameter codes match this characteristic in the USGS registry:")
         return DiscreteResolutionResult(
-            status="not_found",
-            query_type=query_type,
-            family=None,
-            pcodes=[],
-            message=f"No discrete parameter family matched '{term}'.",
+            "clarification_needed", query_type, None, result.codes, candidates,
+            f"{intro}\n\n{options}\n\nWhich parameter code would you like to query?",
         )
-
-    # If the input term was an exact pcode, resolve that specific parameter code (unless spatial query)
-    if term_clean in family.parameters and query_type != "spatial":
-        exact_p = family.parameters[term_clean]
-        return DiscreteResolutionResult(
-            status="resolved",
-            query_type=query_type,
-            family=family,
-            pcodes=[exact_p.pcode],
-            message=f"Exact discrete parameter code '{exact_p.descriptor}' ({exact_p.pcode}) resolved.",
-        )
-
-    # Return all family pcodes ordered by priority (major_pcodes with primary at index 0)
-    sorted_pcodes = family.major_pcodes if family.major_pcodes else sorted(
-        family.parameters.keys(),
-        key=lambda k: family.parameters[k].verified_records_nc,
-        reverse=True,
-    )
-    return DiscreteResolutionResult(
-        status="resolved",
-        query_type=query_type,
-        family=family,
-        pcodes=sorted_pcodes,
-        message=(
-            f"Discrete parameter family '{family.name}' resolved with {len(sorted_pcodes)} parameter codes: "
-            f"{', '.join(sorted_pcodes)}."
-        ),
-    )
+    family = DISCRETE_FAMILIES.get(result.family) if result.family else get_family_for_pcode(result.codes[0])
+    codes = result.codes
+    if family and query_type == "spatial" and term.strip() in family.parameters:
+        codes = list(family.major_pcodes)
+    return DiscreteResolutionResult("resolved", query_type, family, codes,
+                                    message=f"Resolved {term} to {', '.join(codes)}.")

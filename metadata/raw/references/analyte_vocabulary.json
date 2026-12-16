@@ -1,0 +1,107 @@
+[
+  {
+    "terms": [
+      "TP",
+      "total phosphorus"
+    ],
+    "kind": "single",
+    "codes": [
+      "00665"
+    ],
+    "labels": {
+      "00665": "total phosphorus"
+    }
+  },
+  {
+    "terms": [
+      "TDP",
+      "total dissolved phosphorus"
+    ],
+    "kind": "single",
+    "codes": [
+      "00666"
+    ],
+    "labels": {
+      "00666": "total dissolved phosphorus"
+    }
+  },
+  {
+    "terms": [
+      "SRP",
+      "soluble reactive phosphorus",
+      "orthophosphate"
+    ],
+    "kind": "forms",
+    "codes": [
+      "00671",
+      "00660",
+      "70507",
+      "00650"
+    ],
+    "labels": {
+      "70507": "unfiltered sample, as P",
+      "00671": "filtered sample, as P",
+      "00660": "filtered sample, as PO4",
+      "00650": "unfiltered sample, as PO4"
+    }
+  },
+  {
+    "terms": [
+      "streamflow",
+      "stream flow",
+      "discharge",
+      "flow",
+      "daily discharge",
+      "mean discharge"
+    ],
+    "kind": "single",
+    "codes": [
+      "00060"
+    ],
+    "labels": {
+      "00060": "streamflow"
+    }
+  },
+  {
+    "terms": [
+      "gage height",
+      "gauge height",
+      "stage",
+      "water level"
+    ],
+    "kind": "single",
+    "codes": [
+      "00065"
+    ],
+    "labels": {
+      "00065": "gage height"
+    }
+  },
+  {
+    "terms": [
+      "water temperature",
+      "water temp",
+      "temp"
+    ],
+    "kind": "single",
+    "codes": [
+      "00010"
+    ],
+    "labels": {
+      "00010": "water temperature"
+    }
+  },
+  {
+    "terms": [
+      "specific conductance",
+      "conductivity"
+    ],
+    "kind": "single",
+    "codes": [
+      "00095"
+    ],
+    "labels": {
+      "00095": "specific conductance"
+    }
+  }
+]

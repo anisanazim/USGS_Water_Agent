@@ -60,7 +60,7 @@ class SpatialQueryTool:
         is_discrete = (
             get_parameter(parameter_code) is not None
             or get_family_for_pcode(parameter_code) is not None
-            or resolve_discrete_parameter(parameter_code).status == "resolved"
+            or (not parameter_code.isdigit() and resolve_discrete_parameter(parameter_code).family is not None)
         )
         if is_discrete:
             res = await self.discrete_tool.find_stations(

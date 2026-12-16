@@ -16,14 +16,15 @@ ROOT = Path(__file__).parent
 def current_resolver(term, modality):
     if modality == "discrete":
         result = resolve_discrete_parameter(term)
-        status = ("unsupported" if result.query_type == "unsupported" else
+        status = ("choose" if result.choose_form else
+                  "unsupported" if result.query_type == "unsupported" else
                   "ambiguous" if result.status == "clarification_needed" else result.status)
         return {"status": status, "codes": result.pcodes,
                 "family": result.family.name if result.family else None}
     tool = ReferenceSearchTool(ReferenceResolver(
         registry=daily_registry,
         store=ReferenceStore(ROOT.parents[1] / "metadata/raw/references")))
-    results = tool.search("parameter_code", term)
+    results = tool.search("parameter_code", term, modality=modality)
     if not results:
         return {"status": "not_found", "codes": []}
     first = results[0]

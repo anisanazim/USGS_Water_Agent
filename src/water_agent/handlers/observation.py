@@ -31,6 +31,7 @@ from water_agent.metadata.discrete_families import (
 )
 from water_agent.metadata.models import ParameterModality
 from water_agent.metadata.registry import daily_registry
+from water_agent.metadata.param_resolver import resolve
 from water_agent.metadata.station_series import daily_series, match_station_series
 from water_agent.query_planner import QueryPlan
 from water_agent.results import RequestContext
@@ -212,6 +213,16 @@ async def handle_observation(
         fam_names = {f.name for f in fam_objs if f is not None}
         if len(fam_names) == 1 and all(f is not None for f in fam_objs):
             family_obj = fam_objs[0]
+    elif is_continuous and not station_resolved:
+        term = str(param_code or plan.semantic.get("parameter") or plan.semantic.get("measurement") or "")
+        if term and not term.isdigit() and "," not in term:
+            result = resolve(term, {"modality": "continuous"})
+            if result.status == "resolved":
+                param_code = plan.filters["parameter_code"] = result.codes[0]
+            elif result.status in ("ambiguous", "choose"):
+                choices = ", ".join(f"{c['code']} ({c['label']})" for c in result.candidates)
+                await context.reply(f"Which parameter do you mean? {choices}", data=plan.model_dump())
+                return
     elif not station_resolved:
         # Check if param_code is an exact 5-digit pcode
         is_exact_pcode = bool(

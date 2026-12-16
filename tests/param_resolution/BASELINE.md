@@ -5,13 +5,19 @@ adds seven discrete cases, and promotes four reviewed continuous cases.
 DOC and TOC remain pending and are not scored. A single resolution must return
 exactly the expected code; choose requires the full set of forms.
 
-| Category | Expanded baseline |
-| --- | ---: |
-| Continuous | 11/18 (61.11%) |
-| Discrete | 7/16 (43.75%) |
-| Unknown | 1/1 (100%) |
-| Station | 11/11 (100%) |
-| Overall | 30/46 (65.22%) |
+| Category | Expanded baseline | Resolver |
+| --- | ---: | ---: |
+| Continuous | 11/18 (61.11%) | 18/18 (100%) |
+| Discrete | 7/16 (43.75%) | 16/16 (100%) |
+| Unknown | 1/1 (100%) | 1/1 (100%) |
+| Station | 11/11 (100%) | 11/11 (100%) |
+| Overall | 30/46 (65.22%) | 46/46 (100%) |
+
+The resolver has no golden failures. A one-point margin separates the daily
+temperature, oxygen and pH leaders while preserving ties as ambiguous.
+The characteristics CSV has no counts; the popularity prior uses verified NC
+family counts. The Daily registry references the whole national catalog, so the
+daily boost uses sensor vocabulary codes and mixed-family primary codes.
 
 ## Baseline failures (16)
 
