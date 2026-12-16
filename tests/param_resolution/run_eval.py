@@ -20,6 +20,7 @@ def current_resolver(term, modality):
                   "unsupported" if result.query_type == "unsupported" else
                   "ambiguous" if result.status == "clarification_needed" else result.status)
         return {"status": status, "codes": result.pcodes,
+                "targets": [c.get("target") for c in result.candidates or []],
                 "family": result.family.name if result.family and result.pcodes == result.family.major_pcodes else None}
     tool = ReferenceSearchTool(ReferenceResolver(
         registry=daily_registry,
@@ -51,6 +52,9 @@ def passes(case, got):
                      (got["status"] == "resolved" and got.get("codes") == ["00010"])))
     if got["status"] != expected["status"]:
         return False
+    if "targets" in expected:
+        return len(got["targets"]) == len(expected["targets"]) and all(
+            target in got["targets"] for target in expected["targets"])
     if case["context"]["station_fixture"] and expected["status"] == "ambiguous":
         return set(got["codes"]) == set(expected["codes"])
     if expected["status"] == "choose":

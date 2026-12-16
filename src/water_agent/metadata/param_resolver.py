@@ -15,6 +15,7 @@ from water_agent.metadata.registry import daily_registry
 
 ROOT = Path(__file__).resolve().parents[3] / "metadata/raw/references"
 MARGIN = 1.0
+STOPWORDS = {"of", "the", "in", "for", "at", "to", "and", "with", "a", "an", "all", "including"}
 MEASUREMENT_WORDS = {
     "concentration", "value", "reading", "record", "measurement", "observation",
     "result", "sample", "data", "amount",
@@ -34,8 +35,12 @@ def _singular(word):
     return word[:-1] if len(word) > 3 and word.endswith("s") else word
 
 
+def _tokens(text):
+    return tuple(_singular(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()))
+
+
 def _words(text):
-    return frozenset(_singular(w) for w in re.findall(r"[a-z0-9]+", (text or "").lower()))
+    return frozenset(_tokens(text))
 
 
 @cache
@@ -88,28 +93,98 @@ def _vocabulary(words, modality):
                               candidates=[_candidate(c, "vocabulary", label=entry["labels"][c]) for c in codes])
 
 
+def is_qualified_sensor_name(term: str) -> bool:
+    return "," in term and any(
+        name and name.casefold() == term.strip().casefold() for name, _, _ in _catalog().values()
+    )
+
+
+def _family(key):
+    family = DISCRETE_FAMILIES[key]
+    codes = family.major_pcodes or list(family.parameters)
+    candidates = [_candidate(c, "family", family.parameters[c].verified_records_nc,
+                             family.parameters[c].descriptor) for c in codes]
+    return Resolution("resolved", list(codes), key, candidates)
+
+
+@cache
+def _phrases(modality):
+    # Vocabulary overrides legacy aliases such as TP and orthophosphate.
+    phrases = {}
+    if modality != "continuous":
+        for alias, key in ALIAS_TO_FAMILY.items():
+            phrases[_tokens(alias)] = (key, alias)
+        for key in DISCRETE_FAMILIES:
+            phrases[_tokens(key)] = (key, key.replace("_", " "))
+    for entry in VOCABULARY:
+        if modality is None or entry["modality"] in ("any", modality):
+            for term in entry["terms"]:
+                phrases[_tokens(term)] = (None, term)
+    return phrases
+
+
+def _spot(tokens, modality):
+    phrases = _phrases(modality)
+    used = set()
+    targets = {}
+    for size in range(min(len(tokens), max(map(len, phrases))), 0, -1):
+        for start in range(len(tokens) - size + 1):
+            phrase = tokens[start:start + size]
+            span = range(start, start + size)
+            if phrase not in phrases or not used.isdisjoint(span):
+                continue
+            used.update(span)
+            key, label = phrases[phrase]
+            result = _family(key) if key else _vocabulary(frozenset(phrase), modality)
+            identity = (result.family, tuple(result.codes))
+            targets.setdefault(identity, (start, result, label))
+    if not targets:
+        return None
+    if len(targets) == 1:
+        return next(iter(targets.values()))[1]
+
+    # Keep families and form groups intact, even when their codes overlap.
+    candidates = []
+    codes = []
+    for _, result, phrase in sorted(targets.values()):
+        if result.family:
+            target = {"family": result.family}
+            label = result.family.replace("_", " ") + " family"
+        elif result.status == "choose":
+            target = {"forms": result.codes}
+            label = f"{phrase} forms ({', '.join(result.codes)})"
+        else:
+            target = {"code": result.codes[0]}
+            label = result.candidates[0]["label"]
+        candidates.append(dict(code=target.get("code"), name=phrase, label=label,
+                               score=0, reason="known phrase", target=target))
+        codes.extend(result.codes)
+    return Resolution("ambiguous", list(dict.fromkeys(codes)), candidates=candidates)
+
+
 def resolve(term: str, context: dict | None = None) -> Resolution:
     modality = (context or {}).get("modality")
-    term = term.strip().lower()
-    term = " ".join(w for w in re.findall(r"[a-z0-9]+", term) if _singular(w) not in MEASUREMENT_WORDS)
-    if re.fullmatch(r"[0-9]{5}", term):
-        return Resolution("resolved", [term], candidates=[_candidate(term, "exact code")])
-    if INORGANIC_CARBON_PATTERN.search(term):
+    tokens = _tokens(term)
+    cleaned = tuple(w for w in tokens if w not in MEASUREMENT_WORDS and w not in STOPWORDS)
+    if len(cleaned) == 1 and re.fullmatch(r"[0-9]{5}", cleaned[0]):
+        return Resolution("resolved", [cleaned[0]], candidates=[_candidate(cleaned[0], "exact code")])
+    if INORGANIC_CARBON_PATTERN.search(" ".join(cleaned)):
         return Resolution("unsupported")
-    words = _words(term)
+
+    # Preserve phrase boundaries for spotting. A set alone would collapse
+    # "total phosphorus and phosphorus" into a single vocabulary entry.
+    words = frozenset(cleaned)
+    if len(words) == len(cleaned):
+        curated = _vocabulary(words, modality)
+        if curated:
+            return curated
+    spotted = _spot(tokens, modality)
+    if spotted:
+        return spotted
     if not words:
         return Resolution("not_found")
-    curated = _vocabulary(words, modality)
-    if curated:
-        return curated
-    if modality != "continuous":
-        key = FAMILY_WORDS.get(words)
-        family = DISCRETE_FAMILIES.get(key)
-        if family:
-            codes = family.major_pcodes or list(family.parameters)
-            candidates = [_candidate(c, "family", family.parameters[c].verified_records_nc,
-                                     family.parameters[c].descriptor) for c in codes]
-            return Resolution("resolved", list(codes), key, candidates)
+    if modality != "continuous" and words in FAMILY_WORDS:
+        return _family(FAMILY_WORDS[words])
 
     ranked = []
     for code, (_, name, description) in _catalog().items():

@@ -814,5 +814,130 @@
         "00010"
       ]
     }
+  },
+  {
+    "id": "case-59",
+    "category": "phrasing",
+    "term": "concentrations of nitrate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-60",
+    "category": "phrasing",
+    "term": "the nitrate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-61",
+    "category": "phrasing",
+    "term": "nitrate in water",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "nitrate"
+    }
+  },
+  {
+    "id": "case-62",
+    "category": "phrasing",
+    "term": "levels of dissolved oxygen",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "dissolved_oxygen"
+    }
+  },
+  {
+    "id": "case-63",
+    "category": "phrasing",
+    "term": "amount of total phosphorus",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00665"
+      ]
+    }
+  },
+  {
+    "id": "case-64",
+    "category": "phrasing",
+    "term": "measurements for calcium",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [],
+      "family": "calcium"
+    }
+  },
+  {
+    "id": "case-65",
+    "category": "phrasing",
+    "term": "phosphorus including orthophosphate",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "ambiguous",
+      "targets": [
+        {
+          "family": "phosphorus"
+        },
+        {
+          "forms": [
+            "00671",
+            "00660",
+            "70507",
+            "00650"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "case-66",
+    "category": "phrasing",
+    "term": "levels of gage height",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00065"
+      ]
+    }
   }
 ]

@@ -14,6 +14,11 @@ class ReferenceSearchTool:
             result = resolve(query, {"modality": modality})
             rows = []
             for candidate in result.candidates:
+                if candidate.get("target"):
+                    rows.append({**candidate, "matched_field": "parameter_name",
+                                 "matched_value": candidate["label"],
+                                 "clarification_needed": "Which parameter do you mean?"})
+                    continue
                 code = candidate["code"]
                 parameter = get_parameter(code)
                 label = candidate["label"]

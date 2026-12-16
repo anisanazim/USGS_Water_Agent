@@ -52,3 +52,34 @@ def test_measurement_words_across_resolution_steps():
     assert resolve("data observations results").status == "not_found"
     assert resolve("oxygen dissolved readings", {"modality": "continuous"}).codes == ["00300"]
     assert resolve("nitrate amount").family == "nitrate"
+
+
+@pytest.mark.parametrize("phrase,term", [
+    ("levels of soluble reactive phosphorus in water", "SRP"),
+    ("total dissolved phosphorus in water", "TDP"),
+    ("the nitrate and NO3", "nitrate"),
+    ("all chlorophyll a observations", "chlorophyll a"),
+    ("samples of filtered orthophosphate", "filtered orthophosphate"),
+    ("observations of filtered orthophosphate as P", "filtered orthophosphate as P"),
+])
+def test_spotted_target_matches_standalone(phrase, term):
+    context = {"modality": "discrete"}
+    assert resolve(phrase, context) == resolve(term, context)
+
+
+def test_distinct_overlapping_targets_are_not_merged():
+    result = resolve("total phosphorus and phosphorus", {"modality": "discrete"})
+    assert result.status == "ambiguous"
+    assert [c["target"] for c in result.candidates] == [{"code": "00665"}, {"family": "phosphorus"}]
+    rows = ReferenceSearchTool(None).search("parameter_code", "phosphorus including orthophosphate")
+    assert [row["target"] for row in rows] == [
+        {"family": "phosphorus"}, {"forms": ["00671", "00660", "70507", "00650"]}]
+    assert all("resolved_value" not in row for row in rows)
+
+
+def test_phrase_scope_and_catalog_fallback():
+    assert resolve("levels of conductivity", {"modality": "discrete"}).family == "electrical_conductivity"
+    assert resolve("levels of conductivity", {"modality": "continuous"}).codes == ["00095"]
+    assert resolve("levels of water level and stage").codes == ["00065"]
+    assert resolve("the mercury in water") == resolve("mercury water")
+    assert resolve("the and for").status == "not_found"

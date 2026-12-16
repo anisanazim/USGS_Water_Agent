@@ -312,9 +312,12 @@ def resolve_discrete_parameter(
     query_type: Literal["spatial", "value", "count"] = "value",
 ) -> DiscreteResolutionResult:
     """Adapt national resolution to the existing Samples interface."""
-    from water_agent.metadata.param_resolver import resolve
+    from water_agent.metadata.param_resolver import is_qualified_sensor_name, resolve
 
     result = resolve(term, {"modality": "discrete"})
+    # Do not expand a comma-qualified sensor name into a broader Samples family.
+    if result.family and is_qualified_sensor_name(term):
+        return DiscreteResolutionResult("not_found", query_type, None, [])
     if result.status == "unsupported":
         return DiscreteResolutionResult("clarification_needed", "unsupported", None, [], [],
                                         INORGANIC_CARBON_UNSUPPORTED_MSG)
@@ -327,6 +330,12 @@ def resolve_discrete_parameter(
             result.candidates, "Choose a sample form.", choose_form=True,
         )
     if result.status == "ambiguous":
+        if result.candidates[0].get("target"):
+            options = "\n".join(f"- {c['label']}" for c in result.candidates)
+            return DiscreteResolutionResult(
+                "clarification_needed", query_type, None, result.codes, result.candidates,
+                f"Which parameter do you mean?\n{options}",
+            )
         # A comma-qualified sensor abbreviation is not a Samples descriptor.
         if "," in term and not search_catalog_characteristics(term):
             return DiscreteResolutionResult("not_found", query_type, None, [])

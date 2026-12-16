@@ -1,5 +1,22 @@
 # Parameter resolution evaluation
 
+## Known terms inside phrases
+
+| Category | Before (fcdb2ab) | After |
+| --- | ---: | ---: |
+| Continuous | 18/18 (100%) | 18/18 (100%) |
+| Discrete | 16/16 (100%) | 16/16 (100%) |
+| Unknown | 1/1 (100%) | 1/1 (100%) |
+| Station | 11/11 (100%) | 11/11 (100%) |
+| Reworded | 12/12 (100%) | 12/12 (100%) |
+| Phrasing | 0/8 (0%) | 8/8 (100%) |
+| Overall | 58/66 (87.88%) | 66/66 (100%) |
+
+Before spotting, "concentrations of nitrate" and "nitrate in water" were
+ambiguous and the other six phrases returned no match. The mixed phosphorus
+case requires exactly two targets: the phosphorus family and the four
+orthophosphate forms as one group. All prior cases still pass.
+
 ## Measurement words and modality scope
 
 | Category | Before (078316c) | After |
