@@ -16,9 +16,10 @@ from water_agent.metadata.registry import daily_registry
 ROOT = Path(__file__).resolve().parents[3] / "metadata/raw/references"
 MARGIN = 1.0
 STOPWORDS = {"of", "the", "in", "for", "at", "to", "and", "with", "a", "an", "all", "including"}
-MEASUREMENT_WORDS = {
+FILLER_WORDS = {
     "concentration", "value", "reading", "record", "measurement", "observation",
-    "result", "sample", "data", "amount",
+    "result", "sample", "data", "amount", "daily", "mean", "max", "min",
+    "maximum", "minimum", "sensor", "continuous",
 }
 VOCABULARY = json.loads((ROOT / "analyte_vocabulary.json").read_text(encoding="utf-8"))
 
@@ -32,7 +33,7 @@ class Resolution:
 
 
 def _singular(word):
-    return word[:-1] if len(word) > 3 and word.endswith("s") else word
+    return word[:-1] if len(word) > 3 and word.endswith("s") and word != "continuous" else word
 
 
 def _tokens(text):
@@ -133,6 +134,10 @@ def _spot(tokens, modality):
             span = range(start, start + size)
             if phrase not in phrases or not used.isdisjoint(span):
                 continue
+            # Let the catalog resolve air temperature instead of spotting the
+            # unqualified water-temperature alias inside it.
+            if "air" in tokens and phrase in (("temperature",), ("temp",)):
+                continue
             used.update(span)
             key, label = phrases[phrase]
             result = _family(key) if key else _vocabulary(frozenset(phrase), modality)
@@ -165,7 +170,7 @@ def _spot(tokens, modality):
 def resolve(term: str, context: dict | None = None) -> Resolution:
     modality = (context or {}).get("modality")
     tokens = _tokens(term)
-    cleaned = tuple(w for w in tokens if w not in MEASUREMENT_WORDS and w not in STOPWORDS)
+    cleaned = tuple(w for w in tokens if w not in FILLER_WORDS and w not in STOPWORDS)
     if len(cleaned) == 1 and re.fullmatch(r"[0-9]{5}", cleaned[0]):
         return Resolution("resolved", [cleaned[0]], candidates=[_candidate(cleaned[0], "exact code")])
     if INORGANIC_CARBON_PATTERN.search(" ".join(cleaned)):
@@ -174,8 +179,10 @@ def resolve(term: str, context: dict | None = None) -> Resolution:
     # Preserve phrase boundaries for spotting. A set alone would collapse
     # "total phosphorus and phosphorus" into a single vocabulary entry.
     words = frozenset(cleaned)
-    if len(words) == len(cleaned):
-        curated = _vocabulary(words, modality)
+    for phrase in (tokens, cleaned) if tokens != cleaned else (tokens,):
+        if len(set(phrase)) != len(phrase):
+            continue
+        curated = _vocabulary(frozenset(phrase), modality)
         if curated:
             return curated
     spotted = _spot(tokens, modality)

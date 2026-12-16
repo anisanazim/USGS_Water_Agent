@@ -25,8 +25,8 @@ def test_family_and_alias():
 
 
 def test_ranked_search_and_daily_prior():
-    ranked = resolve("temperature", {"modality": "continuous"})
-    assert ranked.status == "resolved" and ranked.codes == ["00010"]
+    ranked = resolve("dissolved oxygen", {"modality": "continuous"})
+    assert ranked.status == "resolved" and ranked.codes == ["00300"]
     assert ranked.candidates[0]["reason"] == "catalog word match"
     assert resolve("oxygen dissolved", {"modality": "continuous"}).codes == ["00300"]
     ambiguous = resolve("mercury", {"modality": "discrete"})
@@ -83,3 +83,22 @@ def test_phrase_scope_and_catalog_fallback():
     assert resolve("levels of water level and stage").codes == ["00065"]
     assert resolve("the mercury in water") == resolve("mercury water")
     assert resolve("the and for").status == "not_found"
+
+
+@pytest.mark.parametrize("modality", [None, "discrete", "continuous"])
+def test_temperature_modality_and_air_qualifier(modality):
+    for term in ("water temperature", "temperature", "temp", "stream temperature"):
+        result = resolve(term, {"modality": modality})
+        assert result.status == "resolved" and result.codes == ["00010"]
+    for term in ("air temperature", "daily mean air temp readings"):
+        assert "00010" not in resolve(term, {"modality": modality}).codes
+
+
+def test_shared_sensor_fillers():
+    from water_agent.metadata.station_series import match_station_series
+
+    term = "daily mean max min maximum minimum continuous sensor dissolved oxygen readings values data"
+    assert resolve(term, {"modality": "continuous"}).codes == ["00300"]
+    series = [{"parameter_code": "00300", "parameter_name": "DO",
+               "parameter_description": "Dissolved oxygen, water"}]
+    assert match_station_series(term, series).status == "matched"

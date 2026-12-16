@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from water_agent.metadata.param_resolver import MEASUREMENT_WORDS
+from water_agent.metadata.param_resolver import FILLER_WORDS, _singular
 
 SYNONYMS = {
     "stream flow": "discharge", "streamflow": "discharge", "flow": "discharge",
@@ -14,8 +14,6 @@ SYNONYMS = {
     "temp": "temperature", "conductivity": "specific conductance",
     "conductance": "specific conductance", "specific conductance": "specific conductance",
 }
-_FILLER = ({"daily", "mean", "max", "min", "sensor", "continuous"}
-           | MEASUREMENT_WORDS | {word + "s" for word in MEASUREMENT_WORDS})
 _SYNONYM_PATTERN = re.compile(r"\b(?:" + "|".join(
     re.escape(key) for key in sorted(SYNONYMS, key=len, reverse=True)
 ) + r")\b")
@@ -24,7 +22,7 @@ _SYNONYM_PATTERN = re.compile(r"\b(?:" + "|".join(
 def _words(text: str) -> set[str]:
     text = " ".join(re.findall(r"\w+", text.lower().replace("_", " ")))
     text = _SYNONYM_PATTERN.sub(lambda match: SYNONYMS[match.group()], text)
-    return set(text.split()) - _FILLER
+    return {word for word in text.split() if _singular(word) not in FILLER_WORDS}
 
 
 @dataclass

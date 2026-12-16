@@ -85,8 +85,9 @@
   {
     "terms": [
       "water temperature",
-      "water temp",
-      "temp"
+      "temperature",
+      "temp",
+      "stream temperature"
     ],
     "kind": "single",
     "codes": [
@@ -95,7 +96,7 @@
     "labels": {
       "00010": "water temperature"
     },
-    "modality": "continuous"
+    "modality": "any"
   },
   {
     "terms": [

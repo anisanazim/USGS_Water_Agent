@@ -44,12 +44,8 @@ def station_resolver(term, modality, station_series=None):
 
 def passes(case, got):
     expected = case["expect"]
-    # The human-verified temperature safety case explicitly permits ambiguity,
-    # but never a conductance code, even among ambiguous candidates.
-    if case["term"] == "temperature" and case["context"]["modality"] == "discrete":
-        return (not set(got.get("codes", [])) & {"00094", "00095", "90095", "00402", "99982"}
-                and (got["status"] == "ambiguous" or
-                     (got["status"] == "resolved" and got.get("codes") == ["00010"])))
+    if "forbidden_codes" in expected:
+        return set(expected["forbidden_codes"]).isdisjoint(got["codes"])
     if got["status"] != expected["status"]:
         return False
     if "targets" in expected:

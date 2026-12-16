@@ -1,5 +1,23 @@
 # Parameter resolution evaluation
 
+## Shared fillers and water temperature
+
+| Category | Before (26b9321) | After |
+| --- | ---: | ---: |
+| Continuous | 18/19 (94.74%) | 19/19 (100%) |
+| Discrete | 16/18 (88.89%) | 18/18 (100%) |
+| Unknown | 1/1 (100%) | 1/1 (100%) |
+| Station | 11/11 (100%) | 11/11 (100%) |
+| Reworded | 12/12 (100%) | 12/12 (100%) |
+| Phrasing | 8/8 (100%) | 8/8 (100%) |
+| Overall | 66/69 (95.65%) | 69/69 (100%) |
+
+Both columns use the stricter case-23 (discrete temperature must resolve to
+00010) and three additional cases. Previously, discrete "water temperature"
+and "temperature" were ambiguous and "daily mean dissolved oxygen sensor
+values" was not found. "Air temperature" excludes 00010 without prescribing
+another code. The threshold remains 100%. All 381 offline tests passed.
+
 ## Known terms inside phrases
 
 | Category | Before (fcdb2ab) | After |

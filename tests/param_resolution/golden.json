@@ -309,7 +309,7 @@
       "codes": [
         "00010"
       ],
-      "status": "ambiguous"
+      "status": "resolved"
     }
   },
   {
@@ -937,6 +937,47 @@
       "status": "resolved",
       "codes": [
         "00065"
+      ]
+    }
+  },
+  {
+    "id": "case-67",
+    "term": "daily mean dissolved oxygen sensor values",
+    "context": {
+      "modality": "continuous",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00300"
+      ]
+    }
+  },
+  {
+    "id": "case-68",
+    "term": "water temperature",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "status": "resolved",
+      "codes": [
+        "00010"
+      ]
+    }
+  },
+  {
+    "id": "case-69",
+    "term": "air temperature",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "forbidden_codes": [
+        "00010"
       ]
     }
   }
