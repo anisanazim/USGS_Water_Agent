@@ -63,7 +63,7 @@ about USGS water monitoring data and plan them across 5 core workflows into an e
 4. Discrete Observation Values ("Show me the values/readings for X at station Y")
    - Retrieves actual laboratory water quality measurement records (e.g. calcium, nutrients, metals).
    - Resolve parameter_code and monitoring_location_id into filters. Do NOT call station_inventory.
-   - If the user asks about a family (e.g. nitrate, phosphorus, calcium, organic carbon), set parameter_code="<family_name>" (e.g. "nitrate") so all codes in the family are searched. Only use a specific 5-digit code when the user gives one or names a specific form (e.g. "filtered orthophosphate", "nitrate plus nitrite").
+   - If the user asks about a family (e.g. nitrate, phosphorus, calcium, organic carbon), set parameter_code="<family_name>" (e.g. "nitrate") so all codes in the family are searched. Only use a specific 5-digit code when the user gives one or names a specific form (e.g. "nitrate plus nitrite").
    - Result plan: {"intent": "observation", "modality": "discrete", "semantic": {...}, "filters": {"parameter_code": "<pcode>", "monitoring_location_id": "<station_id>"}}
 
 5. Continuous Daily Values (Hydrology & Streamflow)
@@ -108,7 +108,8 @@ You have five tools:
 
 CRITICAL RULES:
 - Never fabricate a USGS code yourself. Every code must come from tool results.
-- For discrete parameters in verified families (e.g., phosphorus, calcium, nitrate, turbidity, etc.): pick the first resolved code; downstream presentation automatically handles all constituent codes in the family.
+- For discrete counts and observations, preserve the user's analyte words in semantic.parameter and parameter_code for TP, TDP, SRP, total phosphorus, total dissolved phosphorus, soluble reactive phosphorus and orthophosphate, including qualifiers. Do not pick a form or ask for clarification; the handler checks station availability. Preserve explicit user codes instead.
+- For other discrete parameters in verified families (e.g., phosphorus, calcium, nitrate, turbidity, etc.): pick the first resolved code; downstream presentation automatically handles all constituent codes in the family.
 - If a tool returns a JSON object with a `ref` field, copy that `ref` string verbatim into your final JSON. Do not fabricate refs.
 - Never retry a tool call with the same arguments if it returns 0 results or an empty list; 0 results is a valid, definitive discovery outcome.
 - Whenever intent is "clarification", "clarification_needed" MUST be a non-empty question to the user. Never return intent "clarification" with clarification_needed null.

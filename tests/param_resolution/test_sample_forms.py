@@ -1,0 +1,127 @@
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
+from water_agent.fetchers.samples_fetcher import DiscreteFetchResult, USGSSamplesFetcher
+from water_agent.handlers.count import handle_parameter_count, extract_pcodes_and_family
+from water_agent.handlers.observation import handle_observation
+from water_agent.metadata.discrete_families import get_parameter
+from water_agent.query_planner import QueryPlan
+from water_agent.results import RequestContext
+
+STATION = "USGS-0423205010"
+CODES = ["00671", "00660", "70507", "00650"]
+
+
+async def run(codes, *, count=False, station=STATION, term="SRP", window=False, returned=None, empty_window=False):
+    filters = {"parameter_code": term}
+    if station:
+        filters["monitoring_location_id"] = station
+    if window:
+        filters.update(start_date="2022-01-01", end_date="2022-12-31")
+    plan = QueryPlan(intent="station_parameter_count" if count else "observation",
+                     modality="discrete", filters=filters)
+    fetcher = AsyncMock(spec=USGSSamplesFetcher)
+    rows = [{"descriptor": get_parameter(code).descriptor, "count": i + 2,
+             "first_activity": "2020-01-01", "most_recent_activity": "2023-01-01"}
+            for i, code in enumerate(codes)]
+    fetcher.fetch_station_summary.return_value = ({"Nutrient": rows}, 5, "summary")
+    fetcher.fetch_results.return_value = DiscreteFetchResult(
+        [{"pcode": returned or codes[0], "activity_date": "2022-03-01", "result_value": 1}] if codes and not empty_window else [],
+        0 if empty_window else 1, ["samples"])
+    context, process = MagicMock(), MagicMock()
+    context.reply, process.log, process.create_artifact = AsyncMock(), AsyncMock(), AsyncMock()
+    args = (context, process, plan, RequestContext(request_id="forms"))
+    if count:
+        await handle_parameter_count(*args, request="count", samples_fetcher=fetcher)
+    else:
+        await handle_observation(*args, samples_fetcher=fetcher)
+    if station and "," not in station:
+        fetcher.fetch_station_summary.assert_awaited_once()
+    else:
+        fetcher.fetch_station_summary.assert_not_called()
+    return context.reply.call_args.args[0], process, fetcher
+
+
+@pytest.mark.asyncio
+async def test_counts_are_separate():
+    text, process, fetcher = await run(CODES[:2], count=True)
+    assert len(text.splitlines()) == 4
+    assert "00671 (filtered sample, as P): 2 records, 2020-01-01–2023-01-01" in text
+    assert "00660 (filtered sample, as PO4): 3 records" in text
+    assert "5 records" not in text and "total" not in text
+    fetcher.get_results_count.assert_not_called()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_one_form():
+    text, process, fetcher = await run(["70507"])
+    assert "unfiltered sample, as P" in text
+    assert fetcher.fetch_results.call_args.kwargs["params"]["usgsPCode"] == "70507"
+    process.create_artifact.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_multiple_forms():
+    text, process, fetcher = await run(CODES[:2], term="filtered orthophosphate")
+    assert "Which form" in text and "70507" not in text
+    assert "00660 (filtered sample, as PO4): 3 records, 2020-01-01–2023-01-01" in text
+    fetcher.fetch_results.assert_not_called()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_no_forms():
+    text, process, fetcher = await run([])
+    assert "samples found" in text and all(c in text for c in CODES)
+    fetcher.fetch_results.assert_not_called()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("station", [None, "USGS-1,USGS-2"])
+async def test_no_single_station(station):
+    text, process, fetcher = await run([], station=station)
+    assert "Which form" in text and all(c in text for c in CODES)
+    fetcher.fetch_results.assert_not_called()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_partial_window_reuses_selected_result():
+    text, process, fetcher = await run(["00660"], window=True)
+    fetcher.fetch_results.assert_awaited_once()
+    assert fetcher.fetch_results.call_args.kwargs["params"]["activityStartDateLower"] == "2022-01-01"
+    assert "filtered sample, as PO4" in text
+    process.create_artifact.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_wrong_form_not_published():
+    _, process, _ = await run(["00660"], returned="00671")
+    process.create_artifact.assert_not_called()
+
+
+def test_single_analyte_count_not_expanded():
+    plan = QueryPlan(intent="station_parameter_count", filters={"parameter_code": "TP"})
+    assert extract_pcodes_and_family(plan, "count TP")[0] == ["00665"]
+
+
+@pytest.mark.asyncio
+async def test_lifetime_records_but_empty_window():
+    text, process, fetcher = await run(["00660"], window=True, empty_window=True)
+    assert "samples found" in text and all(c in text for c in CODES)
+    fetcher.fetch_results.assert_awaited_once()
+    process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_broad_family_cannot_publish_mixed_forms():
+    plan = QueryPlan(intent="observation", modality="discrete", filters={"parameter_code": "phosphorus"})
+    fetcher = AsyncMock(spec=USGSSamplesFetcher)
+    fetcher.fetch_results.return_value = DiscreteFetchResult([{"pcode": c} for c in CODES], 4, [])
+    context, process = AsyncMock(), AsyncMock()
+    await handle_observation(context, process, plan, RequestContext(request_id="mixed"), samples_fetcher=fetcher)
+    assert "select one parameter code" in context.reply.call_args.args[0]
+    process.create_artifact.assert_not_called()

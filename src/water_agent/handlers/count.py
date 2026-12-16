@@ -12,6 +12,7 @@ from water_agent.handlers.common import (
     format_family_name,
     resolve_handler_temporal_window,
 )
+from water_agent.handlers.sample_forms import requested_forms, summarize_forms
 from water_agent.handlers.reply_utils import ResultSummary, send_result
 from water_agent.metadata.discrete_families import (
     DISCRETE_FAMILIES,
@@ -120,7 +121,7 @@ def extract_pcodes_and_family(
         if res.family:
             family_name = res.family.name
             if not pcodes:
-                pcodes = list(res.family.parameters.keys())
+                pcodes = list(res.pcodes)
         elif not family_name:
             family_name = search_term
 
@@ -185,8 +186,9 @@ async def handle_parameter_count(
         )
         return
 
+    forms = requested_forms(plan)
     pcodes, family_name, meta_list = extract_pcodes_and_family(plan, request)
-    if not pcodes:
+    if not forms and not pcodes:
         disp_family = format_family_name(family_name) if family_name else "requested parameter"
         await context.reply(
             f"I could not determine the specific USGS parameter codes for '{disp_family}' at {station_id}. "
@@ -196,6 +198,12 @@ async def handle_parameter_count(
 
     spec, window_ok = await resolve_handler_temporal_window(context, process, plan)
     if not window_ok:
+        return
+
+    if forms:
+        url = await summarize_forms(forms, station_id, spec, samples_fetcher)
+        await process.log(f"Station summary: {url}")
+        await context.reply("\n".join(form.describe() for form in forms), data=plan.model_dump())
         return
 
     start_date = spec.start.isoformat() if spec and spec.start else None

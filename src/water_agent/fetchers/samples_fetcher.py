@@ -381,7 +381,7 @@ class USGSSamplesFetcher:
         return int(data.get("recordCount", 0))
 
     async def fetch_station_summary(
-        self, station_id: str
+        self, station_id: str, *, strict: bool = False
     ) -> tuple[dict[str, list[dict[str, Any]]], int, str]:
         """Fetch discrete analytical summary for a station from /summary/{station_id}.
 
@@ -401,6 +401,8 @@ class USGSSamplesFetcher:
 
         try:
             resp = await self._safe_get(url, params=params)
+            if strict:
+                resp.raise_for_status()
             if resp.status_code == 200:
                 self._check_rate_limit(resp.headers)
                 reader = csv.DictReader(io.StringIO(resp.text))
@@ -419,6 +421,7 @@ class USGSSamplesFetcher:
                         discrete_inventory[group] = []
 
                     discrete_inventory[group].append({
+                        "pcode": (row.get("usgsPCode") or row.get("parameterCode") or "").strip(),
                         "characteristic": row.get("characteristic", "").strip(),
                         "descriptor": desc,
                         "count": count,
@@ -427,6 +430,8 @@ class USGSSamplesFetcher:
                     })
                     total_discrete_observations += count
         except Exception as e:
+            if strict:
+                raise
             logger.warning("Failed to fetch discrete summary for %s: %s", station_id_norm, e)
 
         return discrete_inventory, total_discrete_observations, clean_url

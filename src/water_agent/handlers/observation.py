@@ -9,6 +9,7 @@ from typing import Any
 from ichatbio.agent_response import ResponseContext
 from usgs_water_data import USGSWaterDataFetcher
 from water_agent.fetchers.samples_fetcher import (
+    DiscreteFetchResult,
     DateParseError,
     USGSSamplesFetcher,
     validate_datetime_interval,
@@ -19,6 +20,7 @@ from water_agent.handlers.common import (
     format_window_error,
     resolve_handler_temporal_window,
 )
+from water_agent.handlers.sample_forms import mixed_forms, requested_forms, summarize_forms
 from water_agent.handlers.reply_utils import ResultSummary, send_result
 from water_agent.metadata.discrete_families import (
     INORGANIC_CARBON_UNSUPPORTED_MSG,
@@ -187,7 +189,15 @@ async def handle_observation(
         await process.log("Station series matching branch: existing resolution (not a single-station continuous query).")
 
     # Handle comma-separated parameter codes (discrete multi-code queries)
-    if not is_continuous and isinstance(param_code, str) and "," in param_code:
+    forms = requested_forms(plan) if not is_continuous else []
+    selected_form = None
+    prefetched = None
+    if forms:
+        if not single_station:
+            options = "\n".join(form.describe(counts=False) for form in forms)
+            await context.reply(f"{options}\nWhich form would you like?", data=plan.model_dump())
+            return
+    elif not is_continuous and isinstance(param_code, str) and "," in param_code:
         raw_codes = [c.strip() for c in param_code.split(",") if c.strip()]
         valid_params: list[DiscreteParameter] = []
         unknown_codes: list[str] = []
@@ -237,14 +247,14 @@ async def handle_observation(
         else:
             p_term = param_code or plan.semantic.get("parameter") or plan.semantic.get("measurement") or ""
             p_res = resolve_discrete_parameter(p_term)
-            if p_res.status == "clarification_needed" and p_res.query_type == "unsupported":
+            if p_res.status == "clarification_needed":
                 await context.reply(p_res.message, data=plan.model_dump())
                 return
             if p_res.status == "resolved" and p_res.pcodes:
                 query_codes = p_res.pcodes
                 family_obj = p_res.family
                 dominant = p_res.pcodes[0]
-                discrete_param = get_parameter(dominant)
+                discrete_param = get_parameter(dominant) or get_catalog_parameter(dominant)
                 param_code = dominant
                 plan.filters["parameter_code"] = dominant
 
@@ -255,6 +265,24 @@ async def handle_observation(
     date_lower = spec.start.isoformat() if spec and spec.start else None
     date_upper = spec.end.isoformat() if spec and spec.end else None
     temporal_meta = spec.to_metadata() if spec is not None else None
+
+    if forms:
+        url = await summarize_forms(forms, station, spec, samples_fetcher)
+        await process.log(f"Station summary: {url}")
+        available = [form for form in forms if form.count]
+        if len(available) > 1:
+            options = "\n".join(form.describe() for form in forms)
+            await context.reply(f"{options}\nWhich form would you like?", data=plan.model_dump())
+            return
+        if available:
+            selected_form = available[0]
+            param_code = plan.filters["parameter_code"] = selected_form.code
+            query_codes = [param_code]
+            prefetched = selected_form.fetched
+        else:
+            query_codes = [form.code for form in forms]
+            prefetched = DiscreteFetchResult([], 0, [url])
+        discrete_param = get_parameter(query_codes[0])
 
     # 1. Discrete Samples API Path (Workflow 4)
     if discrete_param and not is_continuous:
@@ -282,7 +310,9 @@ async def handle_observation(
         if spec is not None:
             samples_params.update(spec.to_samples_params())
 
-        if samples_fetcher is not None:
+        if prefetched is not None:
+            samples_res = prefetched
+        elif samples_fetcher is not None:
             samples_res = await samples_fetcher.fetch_results(
                 params=samples_params,
                 context=ctx,
@@ -337,7 +367,14 @@ async def handle_observation(
             )
             return
 
-        if len(query_codes) <= 1:
+        if mixed_forms(samples_res.records) or (selected_form and any(
+            r.get("pcode") and r["pcode"] != selected_form.code for r in samples_res.records
+        )):
+            await context.reply("The returned records mix sample forms. Please select one parameter code.")
+            return
+        if selected_form:
+            subject_desc = selected_form.describe(counts=False)
+        elif len(query_codes) <= 1:
             subject_desc = f"{discrete_param.descriptor} ({param_code}), {discrete_param.unit_of_measure}"
         else:
             fam_disp = format_family_name(family_obj.name) if family_obj else discrete_param.descriptor
