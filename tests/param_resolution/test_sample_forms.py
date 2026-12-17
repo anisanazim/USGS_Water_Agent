@@ -6,7 +6,7 @@ import pytest
 from water_agent.fetchers.samples_fetcher import DiscreteFetchResult, USGSSamplesFetcher
 from water_agent.handlers.count import handle_parameter_count, extract_pcodes_and_family
 from water_agent.handlers.observation import handle_observation
-from water_agent.metadata.discrete_families import get_parameter
+from water_agent.handlers.sample_forms import Form, summarize_forms
 from water_agent.query_planner import QueryPlan
 from water_agent.results import RequestContext
 
@@ -23,11 +23,12 @@ async def run(codes, *, count=False, station=STATION, term="SRP", window=False, 
     plan = QueryPlan(intent="station_parameter_count" if count else "observation",
                      modality="discrete", filters=filters)
     fetcher = AsyncMock(spec=USGSSamplesFetcher)
-    rows = [{"descriptor": get_parameter(code).descriptor, "count": i + 2,
-             "first_activity": "2020-01-01", "most_recent_activity": "2023-01-01"}
-            for i, code in enumerate(codes)]
-    fetcher.fetch_station_summary.return_value = ({"Nutrient": rows}, 5, "summary")
-    fetcher.get_results_count.side_effect = [7, 3]
+    fetcher.base_url = "https://samples.test"
+    fetcher._build_source_url.side_effect = lambda url, params: url + "?usgsPCode=" + params["usgsPCode"]
+    counts = {code: i + 2 for i, code in enumerate(codes)}
+    if window and "00671" in counts:
+        counts["00671"] = 7
+    fetcher.get_results_count.side_effect = lambda params: 0 if empty_window else counts.get(params["usgsPCode"], 0)
     fetcher.fetch_results.return_value = DiscreteFetchResult(
         [{"pcode": returned or codes[0], "activity_date": "2022-03-01", "result_value": 1}] if codes and not empty_window else [],
         0 if empty_window else 1, ["samples"])
@@ -38,21 +39,20 @@ async def run(codes, *, count=False, station=STATION, term="SRP", window=False, 
         await handle_parameter_count(*args, request="count", samples_fetcher=fetcher)
     else:
         await handle_observation(*args, samples_fetcher=fetcher)
-    if station and "," not in station:
-        fetcher.fetch_station_summary.assert_awaited_once()
-    else:
-        fetcher.fetch_station_summary.assert_not_called()
+    fetcher.fetch_station_summary.assert_not_called()
+    if not station or "," in station:
+        fetcher.get_results_count.assert_not_called()
     return context.reply.call_args.args[0], process, fetcher
 
 
 @pytest.mark.asyncio
 async def test_counts_are_separate():
     text, process, fetcher = await run(CODES[:2], count=True)
-    assert sum(" records," in line for line in text.splitlines()) == 4
-    assert "00671 (filtered sample, as P): 2 records, 2020-01-01–2023-01-01" in text
+    assert sum(line.endswith(" records") for line in text.splitlines()) == 4
+    assert "00671 (filtered sample, as P): 2 records" in text
     assert "00660 (filtered sample, as PO4): 3 records" in text
     assert "5 records" not in text and "total" not in text
-    fetcher.get_results_count.assert_not_called()
+    assert fetcher.get_results_count.await_count == 4
     process.create_artifact.assert_awaited_once()
     artifact = process.create_artifact.call_args.kwargs
     assert artifact["description"] in text
@@ -66,7 +66,7 @@ async def test_partial_window_counts_do_not_download():
     text, process, fetcher = await run(CODES[:2], count=True, window=True, term="SRP concentrations")
     fetcher.fetch_results.assert_not_called()
     params = [call.args[0] for call in fetcher.get_results_count.await_args_list]
-    assert [p["usgsPCode"] for p in params] == CODES[:2]
+    assert [p["usgsPCode"] for p in params] == CODES
     assert all(p["activityStartDateLower"] == "2022-01-01" and
                p["activityStartDateUpper"] == "2022-12-31" for p in params)
     assert "7 records" in text and "3 records" in text and "10 records" not in text
@@ -87,7 +87,7 @@ async def test_one_form():
 async def test_multiple_forms():
     text, process, fetcher = await run(CODES[:2], term="filtered orthophosphate")
     assert "Which form" in text and "70507" not in text
-    assert "00660 (filtered sample, as PO4): 3 records, 2020-01-01–2023-01-01" in text
+    assert "00660 (filtered sample, as PO4): 3 records" in text
     fetcher.fetch_results.assert_not_called()
     process.create_artifact.assert_not_called()
 
@@ -110,7 +110,7 @@ async def test_no_single_station(station):
 
 
 @pytest.mark.asyncio
-async def test_partial_window_reuses_selected_result():
+async def test_partial_window_fetches_only_selected_code():
     text, process, fetcher = await run(["00660"], window=True)
     fetcher.fetch_results.assert_awaited_once()
     assert fetcher.fetch_results.call_args.kwargs["params"]["activityStartDateLower"] == "2022-01-01"
@@ -133,7 +133,7 @@ def test_single_analyte_count_not_expanded():
 async def test_lifetime_records_but_empty_window():
     text, process, fetcher = await run(["00660"], window=True, empty_window=True)
     assert "samples found" in text and all(c in text for c in CODES)
-    fetcher.fetch_results.assert_awaited_once()
+    fetcher.fetch_results.assert_not_called()
     process.create_artifact.assert_not_called()
 
 
@@ -146,3 +146,15 @@ async def test_broad_family_cannot_publish_mixed_forms():
     await handle_observation(context, process, plan, RequestContext(request_id="mixed"), samples_fetcher=fetcher)
     assert "select one parameter code" in context.reply.call_args.args[0]
     process.create_artifact.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_shared_descriptor_does_not_merge_counts():
+    fetcher = AsyncMock(spec=USGSSamplesFetcher)
+    fetcher.base_url = "https://samples.test"
+    forms = [Form(code, "Orthophosphate as phosphorus, water, filtered") for code in ("00671", "91004")]
+    fetcher.get_results_count.side_effect = lambda params: {"00671": 13, "91004": 2}[params["usgsPCode"]]
+    await summarize_forms(forms, STATION, None, fetcher)
+    assert [form.count for form in forms] == [13, 2]
+    assert fetcher.get_results_count.await_count == 2
+    fetcher.fetch_station_summary.assert_not_called()

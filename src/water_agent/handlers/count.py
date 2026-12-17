@@ -205,27 +205,25 @@ async def handle_parameter_count(
     temporal_meta = spec.to_metadata() if spec is not None else None
 
     if forms:
-        url = await summarize_forms(forms, station_id, spec, samples_fetcher, count_only=True)
-        await process.log(f"Station summary: {url}")
+        urls = await summarize_forms(forms, station_id, spec, samples_fetcher)
+        await process.log("Counted each sample form separately.", data={"urls": urls})
         breakdown = [
-            {"code": f.code, "label": f.label, "count": f.count, "first": f.first, "last": f.last}
+            {"code": f.code, "label": f.label, "count": f.count, "first": None, "last": None}
             for f in forms
         ]
         metadata = {
-            "station_id": station_id, "pcodes": [f.code for f in forms], "source_urls": [url],
+            "station_id": station_id, "pcodes": [f.code for f in forms], "source_urls": urls,
             "date_lower": start_date, "date_upper": end_date, "temporal": temporal_meta,
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
         }
-        notes = []
-        if any(f.count and (not f.first or not f.last) for f in forms):
-            notes.append("A dash means the first or last sample date is unavailable for this window.")
         summary = ResultSummary(
             kind="count", separate_counts=True, kind_label="discrete counts",
             subject="for " + (plan.semantic.get("parameter") or plan.filters.get("parameter_code") or family_name),
             scope=station_id, unit_label="forms", total_available=len(forms), retrieved=len(forms),
             window=f"{start_date or 'earliest'} to {end_date or 'latest'}" if spec else None,
             interpretation=spec.format_interpretation() if spec else None,
-            highlights=[form.describe() for form in forms], notes=notes,
+            highlights=[form.describe() for form in forms],
+            notes=["USGS counts do not include first or last sample dates."],
         )
         await send_result(context, process, plan, summary, {**metadata, "forms": breakdown}, metadata)
         return

@@ -51,7 +51,7 @@ def test_daily_filter():
     assert daily_series([{"statistic_id": "00003"}, {"statistic_id": None}]) == [{"statistic_id": "00003"}]
 
 
-async def run_handler(term, *, statistic=None, features=None, error=None, semantic=None, station="USGS-0423205010", readings=None):
+async def run_handler(term, *, statistic=None, features=None, error=None, semantic=None, station="USGS-0423205010", readings=None, area=None):
     fetcher = AsyncMock(spec=USGSWaterDataFetcher)
     fetcher.fetch_time_series_metadata.return_value = PagedResult(
         features=FIXTURE["features"] if features is None else features, source_urls=[], truncated=False)
@@ -59,7 +59,7 @@ async def run_handler(term, *, statistic=None, features=None, error=None, semant
     fetcher.fetch_daily_values.return_value = PagedResult(features=readings or [], source_urls=[], truncated=False)
     context, process = MagicMock(), MagicMock()
     context.reply, process.log, process.create_artifact = AsyncMock(), AsyncMock(), AsyncMock()
-    filters = {"parameter_code": term, "monitoring_location_id": station}
+    filters = {"parameter_code": term, **(area or {"monitoring_location_id": station})}
     if statistic:
         filters["statistic_id"] = statistic
     plan = QueryPlan(intent="observation", modality="continuous", filters=filters, semantic=semantic or {})
@@ -202,3 +202,29 @@ def test_measurement_words_do_not_block_description_matches():
     result = match_station_series("specific conductance concentrations", SERIES)
     assert result.status == "matched"
     assert {s["parameter_code"] for s in result.matched_series} == {"00095"}
+
+
+@pytest.mark.asyncio
+async def test_multiple_daily_statistics():
+    readings = [{"properties": {"statistic_id": code, "time": "2022-01-01", "value": 3}}
+                for code in ("00003", "00002", "00001", "00003")]
+    context, process, fetcher = await run_handler("temperature", statistic="00003,00002,00001", readings=readings)
+    assert fetcher.fetch_daily_values.call_args.args[0]["statistic_id"] == "00003,00002,00001"
+    text = context.reply.call_args.args[0]
+    label = "daily mean, minimum and maximum values"
+    assert label in text and label in process.create_artifact.call_args.kwargs["description"]
+    assert "Mean (00003): 2 readings" in text
+    assert "Minimum (00002): 1 reading" in text
+    assert "Maximum (00001): 1 reading" in text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("area,name", [
+    ({"state_code": "37"}, "North Carolina"),
+    ({"state_code": "37", "county_code": "183"}, "Wake County, North Carolina"),
+])
+async def test_daily_area_description(area, name):
+    readings = [{"properties": {"monitoring_location_id": "USGS-1", "time": "2022-01-01", "value": 3}}]
+    context, process, _ = await run_handler("00060", readings=readings, area=area)
+    assert f"in {name}" in process.create_artifact.call_args.kwargs["description"]
+    assert f"in **{name}**" in context.reply.call_args.args[0]

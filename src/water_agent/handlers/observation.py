@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import uuid
+from collections import Counter
+from pathlib import Path
 from datetime import datetime, timezone
 from typing import Any
 
@@ -33,6 +35,7 @@ from water_agent.metadata.discrete_families import (
 )
 from water_agent.metadata.models import ParameterModality
 from water_agent.metadata.registry import daily_registry
+from water_agent.metadata.references.store import ReferenceStore
 from water_agent.metadata.param_resolver import resolve
 from water_agent.metadata.station_series import daily_series, match_station_series
 from water_agent.query_planner import QueryPlan
@@ -43,6 +46,35 @@ logger = logging.getLogger(__name__)
 LATEST_READINGS_COUNT = 5
 STATION_METADATA_TIMEOUT = 15
 STATISTIC_LABELS = {"00001": "maximum", "00002": "minimum", "00003": "mean"}
+
+
+_REFERENCES = ReferenceStore(Path(__file__).resolve().parents[3] / "metadata/raw/references")
+
+
+def _daily_area(plan: QueryPlan) -> str:
+    state = plan.filters.get("state_code", "").split(":")[-1]
+    county = plan.filters.get("county_code", "").split(":")[-1]
+    if len(county) == 5 and county.isdigit():
+        state, county = state or county[:2], county[2:]
+    state_name = plan.semantic.get("state")
+    county_name = plan.semantic.get("county")
+    if state:
+        state = state.zfill(2)
+        matches = _REFERENCES.find(daily_registry.get("state_code").reference, "state_fips_code", state)
+        if matches:
+            state_name = matches[0]["properties"]["state_name"]
+        if county:
+            matches = _REFERENCES.find(daily_registry.get("county_code").reference, "county_fips_code", county.zfill(3))
+            for match in matches:
+                props = match["properties"]
+                if props["country_code"] == "US" and props["state_fips_code"] == state:
+                    county_name = props["county_name"]
+                    break
+    return ", ".join(filter(None, (county_name, state_name))) or "the requested area"
+
+
+def _statistic_codes(value: str) -> list[str]:
+    return list(dict.fromkeys(code.strip() for code in value.split(",") if code.strip()))
 
 
 def _series_description(series: list[dict[str, Any]]) -> str:
@@ -171,7 +203,7 @@ async def handle_observation(
                 await _apply_daily_mean(plan, process)
             requested_statistic = plan.filters["statistic_id"]
             available = sorted({str(s["statistic_id"]) for s in matched_series if s.get("statistic_id")})
-            if str(requested_statistic) not in available:
+            if not set(_statistic_codes(requested_statistic)).issubset(available):
                 await process.log("Station series matching branch: missing statistic.")
                 name = matched_series[0].get("parameter_name")
                 parameter = f"{name} ({param_code})" if name else param_code
@@ -267,8 +299,8 @@ async def handle_observation(
     temporal_meta = spec.to_metadata() if spec is not None else None
 
     if forms:
-        url = await summarize_forms(forms, station, spec, samples_fetcher)
-        await process.log(f"Station summary: {url}")
+        urls = await summarize_forms(forms, station, spec, samples_fetcher)
+        await process.log("Counted each sample form separately.", data={"urls": urls})
         available = [form for form in forms if form.count]
         if len(available) > 1:
             options = "\n".join(form.describe() for form in forms)
@@ -278,10 +310,9 @@ async def handle_observation(
             selected_form = available[0]
             param_code = plan.filters["parameter_code"] = selected_form.code
             query_codes = [param_code]
-            prefetched = selected_form.fetched
         else:
             query_codes = [form.code for form in forms]
-            prefetched = DiscreteFetchResult([], 0, [url])
+            prefetched = DiscreteFetchResult([], 0, urls)
         discrete_param = get_parameter(query_codes[0])
 
     # 1. Discrete Samples API Path (Workflow 4)
@@ -475,8 +506,13 @@ async def handle_observation(
 
     if defaulted_statistic and not station_resolved:
         await _apply_daily_mean(plan, process)
-    statistic_id = plan.filters["statistic_id"]
-    label = STATISTIC_LABELS.get(statistic_id, f"statistic {statistic_id}")
+    statistics = _statistic_codes(plan.filters["statistic_id"])
+    if not statistics:
+        await context.reply("Please specify a daily statistic.")
+        return
+    plan.filters["statistic_id"] = ",".join(statistics)
+    labels = [STATISTIC_LABELS.get(code, f"statistic {code}") for code in statistics]
+    label = labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
     daily_label = f"daily {label} values"
 
     dropped_keys = []
@@ -538,24 +574,17 @@ async def handle_observation(
         data={"urls": result.source_urls},
     )
 
+    scope = station if single_station else _daily_area(plan)
+    preposition = "at" if single_station else "in"
     if not result.features:
         await process.log("No matching Daily observations found.")
         zero_param = (
             plan.semantic.get("parameter")
             or (f"parameter {plan.filters.get('parameter_code')}" if plan.filters.get("parameter_code") else "this parameter")
         )
-        zero_loc_parts = []
-        if plan.semantic.get("county"):
-            zero_loc_parts.append(plan.semantic["county"])
-        if plan.semantic.get("state"):
-            zero_loc_parts.append(plan.semantic["state"])
-        zero_station = (
-            plan.filters.get("monitoring_location_id")
-            or (", ".join(zero_loc_parts) if zero_loc_parts else "the requested area")
-        )
         zero_window = _format_ogc_window(dt) if dt else "recent dates"
         no_daily_msg = (
-            f"No daily (continuous sensor) values were found for {zero_param} at {zero_station} for {zero_window}.\n\n"
+            f"No daily (continuous sensor) values were found for {zero_param} {preposition} {scope} for {zero_window}.\n\n"
             "Discrete sample measurements are a separate dataset; request them explicitly if needed."
         )
         if interp_text:
@@ -582,22 +611,6 @@ async def handle_observation(
         plan.semantic.get("parameter")
         or (f"parameter {plan.filters.get('parameter_code')}" if plan.filters.get("parameter_code") else "observation")
     )
-    station_filter = plan.filters.get("monitoring_location_id")
-    loc_parts = []
-    if plan.semantic.get("county"):
-        loc_parts.append(plan.semantic["county"])
-    if plan.semantic.get("state"):
-        loc_parts.append(plan.semantic["state"])
-    if station_filter:
-        scope = str(station_filter)
-    elif loc_parts:
-        scope = ", ".join(loc_parts)
-    else:
-        unique_sites = list(
-            dict.fromkeys(r["monitoring_location_id"] for r in readings if r.get("monitoring_location_id"))
-        )
-        scope = ", ".join(unique_sites) if unique_sites and len(unique_sites) <= 3 else "the requested area"
-
     inline_header = (
         "| Date | Value | Unit | Station |\n"
         "| :--- | :--- | :--- | :--- |"
@@ -644,6 +657,7 @@ async def handle_observation(
         )
         summary = ResultSummary(
             kind_label=daily_label,
+            preposition=preposition,
             subject=param_desc,
             scope=scope,
             unit_label=daily_label,
@@ -662,6 +676,7 @@ async def handle_observation(
     else:
         summary = ResultSummary(
             kind_label=daily_label,
+            preposition=preposition,
             subject=param_desc,
             scope=scope,
             unit_label=daily_label,
@@ -674,6 +689,12 @@ async def handle_observation(
             inline_items=inline_items,
         )
 
+    if len(statistics) > 1:
+        counts = Counter(r["statistic_id"] for r in readings)
+        summary.highlights.extend(
+            f"{name.capitalize()} ({code}): {counts[code]:,} reading{'s' if counts[code] != 1 else ''}"
+            for code, name in zip(statistics, labels)
+        )
     if defaulted_statistic:
         summary.notes.append("Values are daily means (statistic 00003). Ask for daily maximum or minimum if you need those.")
     await send_result(context, process, plan, summary, artifact_content, artifact_metadata)
