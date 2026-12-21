@@ -56,7 +56,7 @@ The threshold stays at 100%. The full offline suite passed (369 tests).
 
 The previous set scored 31/35 (88.57%). The expanded set corrects case-17,
 adds seven discrete cases, and promotes four reviewed continuous cases.
-DOC and TOC remain pending and are not scored. A single resolution must return
+DOC and TOC were subsequently approved as cases 70 and 71. A single resolution must return
 exactly the expected code; choose requires the full set of forms.
 
 | Category | Expanded baseline | Resolver |

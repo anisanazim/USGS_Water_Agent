@@ -34,16 +34,35 @@ def test_resolve_organic_carbon_remains_supported():
     supported_terms = [
         "carbon",
         "organic carbon",
-        "total organic carbon",
-        "dissolved organic carbon",
-        "toc",
-        "doc",
     ]
     for term in supported_terms:
         res = resolve_discrete_parameter(term)
         assert res.status == "resolved"
         assert "00680" in res.pcodes
         assert "00681" in res.pcodes
+
+
+@pytest.mark.parametrize("query_type", ["value", "count", "spatial"])
+@pytest.mark.parametrize("code,terms", [
+    ("00681", ["doc", "DOC measurements", "dissolved organic carbon", "filtered organic carbon"]),
+    ("00680", ["toc", "TOC measurements", "total organic carbon", "unfiltered organic carbon"]),
+])
+def test_specific_organic_carbon_form(query_type, code, terms):
+    for term in [code, *terms]:
+        result = resolve_discrete_parameter(term, query_type=query_type)
+        assert result.status == "resolved"
+        assert result.pcodes == [code]
+
+
+@pytest.mark.parametrize("term,code,other", [("DOC", "00681", "00680"), ("TOC", "00680", "00681")])
+def test_carbon_inventory_does_not_match_other_fraction(term, code, other):
+    result = resolve_discrete_parameter(term)
+    row = {"characteristic": "Organic carbon", "descriptor": result.family.parameters[code].descriptor}
+    assert result.match_inventory_row(row).pcode == code
+    assert result.match_inventory_row(dict(row, pcode=code)).pcode == code
+    assert result.match_inventory_row(dict(row, pcode=other)) is None
+    assert result.match_inventory_row(dict(row, descriptor=result.family.parameters[other].descriptor)) is None
+    assert result.match_inventory_row(dict(row, descriptor="Organic carbon")) is None
 
 
 def test_extract_pcodes_and_family_inorganic_carbon():

@@ -980,5 +980,33 @@
         "00010"
       ]
     }
+  },
+  {
+    "id": "case-70",
+    "term": "DOC",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00681"
+      ],
+      "status": "resolved"
+    }
+  },
+  {
+    "id": "case-71",
+    "term": "TOC",
+    "context": {
+      "modality": "discrete",
+      "station_fixture": null
+    },
+    "expect": {
+      "codes": [
+        "00680"
+      ],
+      "status": "resolved"
+    }
   }
 ]

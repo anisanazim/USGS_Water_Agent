@@ -139,6 +139,24 @@ class DiscreteResolutionResult:
     message: str | None = None
     choose_form: bool = False
 
+    def match_inventory_row(self, row: dict[str, Any]) -> DiscreteParameter | None:
+        if not self.family:
+            return None
+        parameters = self.family.parameters
+        if self.family.name == "organic_carbon":
+            # Both forms share the same characteristic; it cannot identify a fraction.
+            code = row.get("pcode")
+            if code:
+                return parameters.get(code) if code in self.pcodes else None
+            return next((parameters[c] for c in self.pcodes
+                         if parameters[c].descriptor.casefold() == row["descriptor"].casefold()), None)
+
+        for field, key in (("descriptor", "descriptor"), ("characteristic_name", "characteristic")):
+            for parameter in parameters.values():
+                if getattr(parameter, field).casefold() == row[key].casefold():
+                    return parameter
+        return None
+
 
 _PARAMETER_UNITS_CACHE: dict[str, str] | None = None
 
@@ -351,7 +369,8 @@ def resolve_discrete_parameter(
         )
     family = DISCRETE_FAMILIES.get(result.family) if result.family else get_family_for_pcode(result.codes[0])
     codes = result.codes
-    if family and query_type == "spatial" and term.strip() in family.parameters:
+    # Spatial searches may receive the already-resolved DOC or TOC code.
+    if family and family.name != "organic_carbon" and query_type == "spatial" and term.strip() in family.parameters:
         codes = list(family.major_pcodes)
     return DiscreteResolutionResult("resolved", query_type, family, codes,
                                     message=f"Resolved {term} to {', '.join(codes)}.")

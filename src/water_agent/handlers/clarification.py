@@ -80,25 +80,14 @@ async def handle_clarification(
                 desc_lower = itm["descriptor"].lower()
                 char_lower = itm["characteristic"].lower()
 
-                matched_pcode = None
-                matched_unit = None
-                if param_resolve and param_resolve.family:
-                    for pcode, p in param_resolve.family.parameters.items():
-                        if p.descriptor.lower() == desc_lower:
-                            matched_pcode = pcode
-                            matched_unit = p.unit_of_measure
-                            break
-                    if not matched_pcode:
-                        for pcode, p in param_resolve.family.parameters.items():
-                            if p.characteristic_name.lower() == char_lower:
-                                matched_pcode = pcode
-                                matched_unit = p.unit_of_measure
-                                break
+                matched = param_resolve.match_inventory_row(itm) if param_resolve else None
+                matched_pcode = matched.pcode if matched else None
+                matched_unit = matched.unit_of_measure if matched else None
 
                 is_match = False
                 if matched_pcode:
                     is_match = True
-                elif param_term:
+                elif param_term and family_name != "organic_carbon":
                     pt_lower = param_term.lower()
                     if pt_lower in desc_lower or pt_lower in char_lower:
                         is_match = True
@@ -128,7 +117,7 @@ async def handle_clarification(
                 reply_text += f"- {p_part}{c['descriptor']}{u_part} — {c['count']:,} observations{d_part}\n"
 
             active_pcodes = {c['pcode'] for c in station_candidates if c.get('pcode')}
-            zero_pcodes = [p for p in param_resolve.family.parameters if p not in active_pcodes]
+            zero_pcodes = [p for p in param_resolve.pcodes if p not in active_pcodes]
             if zero_pcodes:
                 reply_text += f"\n*(Remaining {len(zero_pcodes)} {disp_name} parameter codes have 0 observations at this station.)*\n"
 

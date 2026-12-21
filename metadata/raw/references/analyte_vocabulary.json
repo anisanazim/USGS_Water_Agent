@@ -1,5 +1,19 @@
 [
   {
+    "terms": ["DOC", "dissolved organic carbon", "filtered organic carbon"],
+    "kind": "single",
+    "codes": ["00681"],
+    "labels": {"00681": "Dissolved organic carbon (DOC), water, filtered"},
+    "modality": "discrete"
+  },
+  {
+    "terms": ["TOC", "total organic carbon", "unfiltered organic carbon"],
+    "kind": "single",
+    "codes": ["00680"],
+    "labels": {"00680": "Total organic carbon (TOC), water, unfiltered"},
+    "modality": "discrete"
+  },
+  {
     "terms": [
       "TP",
       "total phosphorus"

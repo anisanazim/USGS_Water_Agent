@@ -105,13 +105,8 @@ async def handle_inventory(
             for itm in items:
                 desc_lower = itm["descriptor"].lower()
                 char_lower = itm["characteristic"].lower()
-                matched_p = None
-                if param_resolve.family:
-                    for pcode, p in param_resolve.family.parameters.items():
-                        if p.descriptor.lower() == desc_lower or p.characteristic_name.lower() == char_lower:
-                            matched_p = p
-                            break
-                elif requested_param_code in itm.get("descriptor", ""):
+                matched_p = param_resolve.match_inventory_row(itm)
+                if not param_resolve.family and requested_param_code in itm.get("descriptor", ""):
                     matched_p = get_parameter(requested_param_code)
 
                 if matched_p or (family_name.lower() in desc_lower or family_name.lower() in char_lower):
@@ -140,7 +135,7 @@ async def handle_inventory(
             highlights: list[str] = []
             if param_resolve.family:
                 active_pcodes = {r["pcode"] for r in matching_rows if r.get("pcode")}
-                zero_pcodes = [p for p in param_resolve.family.parameters if p not in active_pcodes]
+                zero_pcodes = [p for p in param_resolve.pcodes if p not in active_pcodes]
                 if zero_pcodes:
                     highlights.append(
                         f"Remaining {len(zero_pcodes)} {disp_family} parameter codes have 0 observations at this station."
