@@ -565,7 +565,6 @@ async def handle_observation(
 
     await process.log(
         f'Final request URL: "{result.source_urls[0] if result.source_urls else ""}"',
-        data={"urls": result.source_urls},
     )
 
     scope = station if single_station else _daily_area(plan)

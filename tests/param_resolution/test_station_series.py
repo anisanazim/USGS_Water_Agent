@@ -112,11 +112,14 @@ async def test_planner_code_cannot_override_missing_daily_series_or_ambiguity(te
 
 @pytest.mark.asyncio
 async def test_streamflow_daily_match():
-    _, _, fetcher = await run_handler("streamflow", statistic="00003")
+    _, process, fetcher = await run_handler("streamflow", statistic="00003")
     fetcher.fetch_daily_values.assert_awaited_once()
     filters = fetcher.fetch_daily_values.call_args.args[0]
     assert filters["parameter_code"] == "00060"
     assert filters["statistic_id"] == "00003"
+    final_url_log = next(call for call in process.log.await_args_list if str(call.args[0]).startswith("Final request URL:"))
+    assert final_url_log.args == ('Final request URL: ""',)
+    assert "urls" not in final_url_log.kwargs
 
 
 @pytest.mark.asyncio
