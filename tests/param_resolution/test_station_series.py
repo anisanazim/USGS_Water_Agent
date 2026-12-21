@@ -85,6 +85,7 @@ async def test_matched_temperature_skips_discrete(term, semantic):
     with patch("water_agent.handlers.observation.resolve_discrete_parameter", side_effect=AssertionError("Must skip discrete resolution")):
         context, process, fetcher = await run_handler(term, statistic="00003", semantic=semantic)
     assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00010"
+    assert not any("Station series matching branch" in str(call) for call in process.log.await_args_list)
     assert "1994-11-10" in context.reply.call_args.args[0]
     process.create_artifact.assert_not_called()
 
@@ -92,7 +93,7 @@ async def test_matched_temperature_skips_discrete(term, semantic):
 @pytest.mark.asyncio
 async def test_planner_code_fallback_for_daily_conductance():
     _, process, fetcher = await run_handler("00095", semantic={"parameter": "specific conductance at 25C"})
-    process.log.assert_any_await("Station series matching branch: matched by planner code 00095")
+    assert not any("Station series matching branch" in str(call) for call in process.log.await_args_list)
     assert fetcher.fetch_daily_values.call_args.args[0]["parameter_code"] == "00095"
 
 

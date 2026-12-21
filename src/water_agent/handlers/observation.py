@@ -182,9 +182,6 @@ async def handle_observation(
         else:
             if match.status == "none" and planner_code and term != planner_code:
                 match = match_station_series(planner_code, series)
-                if match.status == "matched":
-                    await process.log(f"Station series matching branch: matched by planner code {planner_code}")
-            await process.log(f"Station series matching branch: {match.status} for {station}, {term!r}.")
             if match.status == "none":
                 await context.reply(
                     f"{station} has no daily sensor series for '{term}'. Its daily series are: {_series_description(series)}",
@@ -204,7 +201,6 @@ async def handle_observation(
             requested_statistic = plan.filters["statistic_id"]
             available = sorted({str(s["statistic_id"]) for s in matched_series if s.get("statistic_id")})
             if not set(_statistic_codes(requested_statistic)).issubset(available):
-                await process.log("Station series matching branch: missing statistic.")
                 name = matched_series[0].get("parameter_name")
                 parameter = f"{name} ({param_code})" if name else param_code
                 options = ", ".join(f"{code} {STATISTIC_LABELS[code]}" if code in STATISTIC_LABELS else code for code in available)
@@ -217,8 +213,6 @@ async def handle_observation(
                 return
             plan.filters["parameter_code"] = param_code
             station_resolved = True
-    else:
-        await process.log("Station series matching branch: existing resolution (not a single-station continuous query).")
 
     # Handle comma-separated parameter codes (discrete multi-code queries)
     forms = requested_forms(plan) if not is_continuous else []
