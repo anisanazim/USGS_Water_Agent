@@ -1,164 +1,62 @@
 # USGS Water Data Agent
 
-An **iChatBio** agent for United States Geological Survey (USGS) water monitoring data. It translates natural-language inquiries into deterministic, schema-validated queries across both USGS automated sensor networks and laboratory water quality databases, returning real observations and audit-grade artifacts.
+The USGS Water Data Agent lets you ask questions in iChatBio about daily sensor readings and laboratory analyses of water samples from the U.S. Geological Survey (USGS).
 
----
+## What can I ask?
 
-## 1. Supported Modalities
+In iChatBio, select the USGS Water Data Agent and type a question in plain language. If you don't know the station ID, start with a state or county, then use a station ID from the results.
 
-The agent unifies two distinct physical observation networks operated by the USGS:
+| To … | Ask … |
+| --- | --- |
+| Find monitoring stations | Where is nitrate monitored in Wake County, North Carolina? |
+| Check what a station measures | What is measured at USGS-02087946? |
+| Count sample records | How many phosphorus records are there at USGS-0423205010? |
+| Retrieve lab results | Show me calcium measurements at USGS-02087946 from January 2020 through July 2023. |
+| Get daily sensor readings | What is the latest daily gage height at USGS-02087500? |
 
-1. **Continuous Time-Series & Sensor Network (OGC API):** High-frequency automated sensor measurements (streamflow discharge, gage height, continuous temperature) updated at 15-minute to daily intervals.
-2. **Discrete Sample & Laboratory Network (Samples API):** Physical water quality grab samples collected in bottles and analyzed in analytical chemistry laboratories (nutrients, calcium, metals, suspended sediment, PFAS) across decadal monitoring programs.
+Sensor readings are daily values, not real-time measurements. For lab results, name the sample form if it matters to your analysis. For example, **DOC** selects filtered organic carbon (`00681`) and **TOC** selects unfiltered organic carbon (`00680`). Ask for “organic carbon” to see both forms separately.
 
----
+## Report an issue
 
-## 2. Supported Query Capabilities
+[Search existing issues](https://github.com/anisanazim/USGS_Water_Agent/issues) or [open a new issue](https://github.com/anisanazim/USGS_Water_Agent/issues/new). Include your question, what you expected, and what the agent returned. For a data discrepancy, add the station ID, date range, and a link to the USGS record if available. Issues are public, so remove private data and API keys.
 
-The agent supports five primary query shapes plus unconfigured parameter exploration:
+## Developer quick start
 
-### 2.1 Spatial Station Discovery ("Where is X monitored?")
-Finds which monitoring stations measure a parameter across a state or county.
-* **Examples:**
-  * *"Where is calcium monitored in North Carolina?"* (Returns 3,663 distinct stations across 4 calcium forms in NC)
-  * *"Where is nitrate monitored in Wake County, NC?"* (Returns distinct stations across 13 nitrate forms)
-  * *"Where is streamflow monitored in Wake County, North Carolina?"* (Routes to continuous sensor network)
-* **Response:** Summary facts including total distinct station count (with server-side deduplication notice) and per-parameter breakdown, with the complete station list registered in a named downloadable artifact.
-
-### 2.2 Dual-Modality Station Inventory ("What is measured at station X?")
-Produces a comprehensive site audit of all sensors and chemical constituents monitored at a specific USGS location.
-* **Examples:**
-  * *"What information is available at USGS-0423205010?"*
-  * *"What data is measured at USGS-02087946?"*
-* **Response:** Queries both endpoints concurrently:
-  * `### Continuous Sensors`: lists active/historical daily sensors with parameter names, units, and date ranges (`estimated from YYYY-MM-DD to YYYY-MM-DD at daily interval`).
-  * `### Discrete Samples`: lists chemical parameters grouped by characteristic group (Inorganics, Nutrients, Physical, etc.) with exact observation counts and date ranges.
-  * Internal metadata (`Information` group, 663 codes) is permanently excluded. Full inventory attached as a JSON artifact.
-
-### 2.3 Station Parameter Observation Counts ("How many records of X at station Y?")
-Reports exact observation counts and date bounds for a specific parameter or parameter family at an individual station.
-* **Examples:**
-  * *"How many phosphorus records are at USGS-0423205010?"*
-  * *"How many calcium measurements are at USGS-02087946?"*
-* **Response:** Row-by-row breakdown of all candidate constituents in that family found at the station (pcode, descriptor, unit, exact count, date range). States unmonitored codes in the family having 0 observations. Never combines or sums counts across different analytical fractions.
-
-### 2.4 Discrete Observation Values ("Show me the values/readings for X")
-Retrieves and tabulates actual laboratory water quality measurement records.
-* **Examples:**
-  * *"Show me the calcium values at USGS-0423205010."*
-  * *"Show me the nitrate readings at USGS-02087500."*
-* **Response:** Summary facts including observation count, sample date span, and completeness status, with the full observation dataset registered in a named downloadable artifact.
-
-### 2.5 Continuous Daily Sensor Observations (Hydrology & Streamflow)
-Retrieves the most recent daily statistical observations from automated sensor stations.
-* **Examples:**
-  * *"What is the maximum streamflow in North Carolina?"*
-  * *"Show me the mean daily discharge at station USGS-02087500."*
-  * *"What is the latest gage height at USGS-02087500?"*
-* **Response:** Most recent daily reading with value, unit, timestamp, approval status, and station ID.
-
-
----
-
-## 3. Core Architectural Principles
-
-* **Present, Don't Decide:** The agent retrieves and presents data truthfully. It never silently auto-resolves ambiguous families to a single dominant code, never ranks one form as "primary", and never computes pseudo-totals by adding together different analytical fractions.
-* **Count-First Safety Guard:** Bulk queries always verify row counts via `/results/count` or `/locations/count` prior to fetching data. If counts exceed safe thresholds, the system partitions queries temporally by date chunks to avoid server dropouts (>30k rows).
-* **Repeated Query Parameters:** Spatial family queries are dispatched in a single HTTP request using repeated query parameters (`usgsPCode=00910&usgsPCode=00915...`), providing >18x faster response times and eliminating pagination loss.
-* **Truthful Sourcing:** Station-scoped clarifications and inventories derive their counts strictly from the station's actual summary data.
-* **Artifact Provenance Pipeline:** Every generated artifact includes complete provenance metadata (`source_urls`, `retrieved_at` ISO 8601 UTC timestamp, and `pcodes`).
-
----
-
-## 4. Setup & Installation
-
-### 4.1 Prerequisites
-* Python 3.11+
-* Git
-
-### 4.2 Local Setup
-1. Clone the repository and navigate into the project directory:
-   ```powershell
-   git clone https://github.com/ichatbio/usgs-water-agent.git
-   cd usgs-water-agent
-   ```
-
-2. Create a virtual environment and install dependencies in editable mode:
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\pip install -e .
-   ```
-
-3. Configure your LLM credentials. Copy `.env.example` to `.env`:
-   ```ini
-   OPENAI_BASE_URL=https://api.openai.com/v1
-   OPENAI_API_KEY=your-api-key-here
-   OPENAI_MODEL=gpt-5.6-luna
-   ```
-   *(Any OpenAI-compatible gateway works, including university or institutional LLM proxies.)*
-
----
-
-## 5. Running the Agent
-
-### 5.1 Starting the Agent Server (for iChatBio / A2A)
-To start the FastAPI / Uvicorn server that connects to the iChatBio runtime:
+You'll need Git, Python 3.12 or newer, and an API key for an OpenAI-compatible model that supports tool calling. 
 
 ```powershell
-# Using the active virtualenv:
-uvicorn --app-dir src agent:create_app --factory --port 9999
-
-# Or explicitly invoking the virtual environment:
-.venv\Scripts\python.exe -m uvicorn --app-dir src agent:create_app --factory --port 9999
+git clone https://github.com/anisanazim/USGS_Water_Agent.git
+Set-Location USGS_Water_Agent
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+Copy-Item .env.example .env
 ```
 
-The agent card will be published at `http://localhost:9999/.well-known/agent-card.json`.
+In `.env`, uncomment and set `OPENAI_API_KEY` and `OPENAI_MODEL`. If you use a proxy, set `OPENAI_BASE_URL` to its endpoint. Existing shell variables take precedence over `.env`, so check that the key and endpoint belong to the same provider.
 
-### 5.2 Direct Command-Line Testing (CLI)
-You can test queries directly through the end-to-end agent pipeline without running a server using `ask.py`:
+Run a query from the repository root. The CLI calls the model and USGS directly; you don't need to start the server.
 
 ```powershell
-.venv\Scripts\python.exe ask.py "Where is calcium monitored in North Carolina?"
-.venv\Scripts\python.exe ask.py "What information is available at USGS-0423205010?"
-.venv\Scripts\python.exe ask.py "How many phosphorus records are at USGS-0423205010?"
-.venv\Scripts\python.exe ask.py "Show me the calcium values at USGS-0423205010"
-.venv\Scripts\python.exe ask.py "What is the maximum streamflow in North Carolina?"
+.\.venv\Scripts\python.exe ask.py "What is measured at USGS-02087946?"
 ```
 
-### 5.3 Running Tests
-Run the full test suite with pytest:
+### Run the iChatBio server
 
 ```powershell
-.venv\Scripts\python.exe -m pytest tests/ -p no:deepeval
+.\.venv\Scripts\python.exe -m uvicorn --app-dir src agent:create_app --factory --port 9999
 ```
 
-### 5.4 Running with Docker
-Build and run the container:
+Open the [agent card](http://localhost:9999/.well-known/agent-card.json) to check that the server is running. The entrypoint is `query_water_data`.
 
-```bash
-docker build -t usgs-water-agent .
-docker run --env-file .env -p 9999:9999 usgs-water-agent
+### Run offline tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q --ignore=tests/eval --ignore=tests/smoke --ignore=tests/test_e2e_queries.py
 ```
 
----
+This includes the [parameter resolution cases](tests/param_resolution/golden.json). For live tests and evaluation, see the [testing guide](testing_evaluation_pipeline.md).
 
-## 6. Public Entrypoint
+## Further reading
 
-Conforms to the iChatBio agent runtime specification:
-* **Primary Entrypoint ID:** `query_water_data`
-* **Backward-Compatible Alias:** `answer_daily_query` (supported for legacy callers)
-* **Agent Class:** `USGSWaterAgent` (`src/agent.py`)
-* **Public Method:** `run(context: ResponseContext, request: str, entrypoint: str, params: Optional[BaseModel], metadata: dict | None)`
-
----
-
-## 7. Upstream USGS APIs
-
-* **USGS Water Data OGC API:** `https://api.waterdata.usgs.gov/ogcapi/v0/`
-  * `/collections/daily/items` — Automated daily sensor observations.
-  * `/collections/time-series-metadata/items` — Active/historical time series and sensor metadata.
-  * `/collections/monitoring-locations/items` — Station geographical and physical metadata.
-* **USGS Samples API:** `https://api.waterdata.usgs.gov/samples-data/`
-  * `/locations/site` & `/locations/count` — Discrete water quality monitoring location discovery.
-  * `/summary/{monitoring_location_id}` — Discrete chemical constituent summary by station.
-  * `/results/narrow` & `/results/count` — Streaming laboratory observations and measurements.
+- [Architecture and data flow](architecture_and_data_flow.md)
+- [Configuration options](.env.example)
