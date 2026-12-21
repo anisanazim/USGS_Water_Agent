@@ -172,7 +172,8 @@ async def handle_observation(
             metadata = await asyncio.wait_for(fetch_metadata(), timeout=STATION_METADATA_TIMEOUT)
             if not isinstance(metadata.features, list):
                 raise ValueError("Invalid station metadata features")
-            series = daily_series([feature["properties"] for feature in metadata.features])
+            all_series = [feature["properties"] for feature in metadata.features]
+            series = daily_series(all_series)
             match = match_station_series(term, series)
         except Exception as exc:
             await process.log(f"Station series metadata fallback to existing resolution: {exc}")
@@ -183,8 +184,30 @@ async def handle_observation(
             if match.status == "none" and planner_code and term != planner_code:
                 match = match_station_series(planner_code, series)
             if match.status == "none":
+                all_match = match_station_series(term, all_series)
+                if all_match.status == "none" and planner_code and term != planner_code:
+                    all_match = match_station_series(planner_code, all_series)
+                non_daily_periods = list(dict.fromkeys(
+                    str(item.get("computation_period_identifier"))
+                    for item in all_match.matched_series
+                    if item.get("computation_period_identifier")
+                    and str(item.get("computation_period_identifier")).lower() != "daily"
+                ))
+                non_daily_note = ""
+                if non_daily_periods:
+                    if len(non_daily_periods) == 1:
+                        periods = non_daily_periods[0]
+                    elif len(non_daily_periods) == 2:
+                        periods = " and ".join(non_daily_periods)
+                    else:
+                        periods = ", ".join(non_daily_periods[:-1]) + f", and {non_daily_periods[-1]}"
+                    non_daily_note = (
+                        f" The station does include {periods} series, but this agent currently "
+                        "fetches only Daily data (mean, maximum, and minimum) values."
+                    )
                 await context.reply(
-                    f"{station} has no daily sensor series for '{term}'. Its daily series are: {_series_description(series)}",
+                    f"{station} has no daily sensor series for '{term}'. "
+                    f"Its available daily series are: {_series_description(series)}.{non_daily_note}",
                     data=plan.model_dump(),
                 )
                 return

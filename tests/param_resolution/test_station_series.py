@@ -80,6 +80,34 @@ async def test_none_daily_no_fetch_or_artifact(term):
 
 
 @pytest.mark.asyncio
+async def test_non_daily_matching_series_is_explained_as_unsupported():
+    features = [
+        {"properties": {"parameter_code": "00065", "parameter_name": "Gage height",
+                        "computation_period_identifier": period}}
+        for period in ("Points", "Water Year")
+    ]
+    context, _, fetcher = await run_handler("gage height", features=features)
+    reply = context.reply.call_args.args[0]
+    assert "has no daily sensor series" in reply
+    assert "The station does include Points and Water Year series" in reply
+    assert "fetches only Daily data (mean, maximum, and minimum) values" in reply
+    fetcher.fetch_daily_values.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_non_daily_clarification_uses_planner_code_fallback():
+    features = [{"properties": {"parameter_code": "00065", "parameter_name": "Gage height",
+                                 "computation_period_identifier": "Points"}}]
+    context, _, fetcher = await run_handler(
+        "00065", semantic={"parameter": "unmatched planner wording"}, features=features
+    )
+    reply = context.reply.call_args.args[0]
+    assert "The station does include Points series" in reply
+    assert "fetches only Daily data (mean, maximum, and minimum) values" in reply
+    fetcher.fetch_daily_values.assert_not_called()
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("term,semantic", [("temperature", {}), ("00095", {"parameter": "temperature"}), ("water temperature", {})])
 async def test_matched_temperature_skips_discrete(term, semantic):
     with patch("water_agent.handlers.observation.resolve_discrete_parameter", side_effect=AssertionError("Must skip discrete resolution")):
