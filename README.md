@@ -56,6 +56,8 @@ Open the [agent card](http://localhost:9999/.well-known/agent-card.json) to chec
 
 This includes the [parameter resolution cases](tests/param_resolution/golden.json). For live tests and evaluation, see the [testing guide](testing_evaluation_pipeline.md).
 
+For manual/live testing, use the [Test Queries – USGS Water Agent](<tests/Test Queries_USGS Water Agent.docx>) document, which includes test queries, expected results, and current agent limitations.
+
 ## Further reading
 
 - [Architecture and data flow](architecture_and_data_flow.md)
