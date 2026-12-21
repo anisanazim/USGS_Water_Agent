@@ -158,7 +158,7 @@ class USGSWaterAgent(IChatBioAgent):
         return AgentCard(
             name="USGS Water Data Agent",
             description="Answer natural-language questions about USGS continuous sensor and discrete laboratory water monitoring data by resolving them to exact USGS query filters and fetching real observations.",
-            icon="https://waterdata.usgs.gov/favicon.ico",
+            icon="https://waterdata.usgs.gov/favicon_device_specific/android-chrome-384x384.png",
             entrypoints=[
                 AgentEntrypoint(
                     id="query_water_data",
